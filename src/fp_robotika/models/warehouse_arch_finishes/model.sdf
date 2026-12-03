@@ -1982,6 +1982,61 @@
           </pbr>
         </material>
       </visual>
+      <visual name="deck_finish_visual">
+        <pose>4 4 2.40055 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://warehouse_arch_finishes/meshes/floor.obj</uri>
+            <scale>8 6 1</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 1 1 1</ambient>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+          <pbr>
+            <metal>
+              <metalness>0.22</metalness>
+              <roughness>0.68</roughness>
+              <albedo_map>model://warehouse_arch_finishes/materials/textures/steel.png</albedo_map>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+      <visual name="level_sign_backing_visual">
+        <pose>3.5 1.006 2.22 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.3 0.032 0.38</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.27 0.34 0.37 1</ambient>
+          <diffuse>0.27 0.34 0.37 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="level_sign_visual">
+        <pose>3.5 0.986 2.22 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://warehouse_arch_finishes/meshes/sign.obj</uri>
+            <scale>2.05 1 0.34</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 1 1 1</ambient>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+          <pbr>
+            <metal>
+              <metalness>0</metalness>
+              <roughness>0.68</roughness>
+              <albedo_map>model://warehouse_arch_finishes/materials/textures/level.png</albedo_map>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
       <visual name="drive_edge_0_visual">
         <pose>0 -6.5 0.0026 0 0 0</pose>
         <geometry>
@@ -2507,6 +2562,32 @@
         <geometry>
           <box>
             <size>0.32 0.166666667 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="deck_route_0_visual">
+        <pose>3.925 3 2.4014 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>7.55 0.055 0.001</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="deck_route_1_visual">
+        <pose>3.925 5 2.4014 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>7.55 0.055 0.001</size>
           </box>
         </geometry>
         <material>
