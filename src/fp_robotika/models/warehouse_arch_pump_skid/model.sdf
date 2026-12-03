@@ -1,0 +1,489 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="warehouse_arch_pump_skid">
+    <static>true</static>
+    <link name="structure">
+      <collision name="skid_collision">
+        <pose>0 0 0.105 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.1 1.95 0.21</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="skid_visual">
+        <pose>0 0 0.105 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.1 1.95 0.21</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.27 0.34 0.37 1</ambient>
+          <diffuse>0.27 0.34 0.37 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="motor_foot_collision">
+        <pose>-0.36 0.11 0.32 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.91 0.62 0.22</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="motor_foot_visual">
+        <pose>-0.36 0.11 0.32 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.91 0.62 0.22</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="motor_collision">
+        <pose>-0.43 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.285</radius>
+            <length>0.75</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="motor_visual">
+        <pose>-0.43 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.285</radius>
+            <length>0.75</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.17 0.44 0.39 1</ambient>
+          <diffuse>0.17 0.44 0.39 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="motor_guard_collision">
+        <pose>-0.85 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.267</radius>
+            <length>0.11</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="motor_guard_visual">
+        <pose>-0.85 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.267</radius>
+            <length>0.11</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.27 0.34 0.37 1</ambient>
+          <diffuse>0.27 0.34 0.37 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="coupler_collision">
+        <pose>0.01 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.13</radius>
+            <length>0.26</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="coupler_visual">
+        <pose>0.01 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.13</radius>
+            <length>0.26</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="pump_case_collision">
+        <pose>0.38 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.36</radius>
+            <length>0.51</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="pump_case_visual">
+        <pose>0.38 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.36</radius>
+            <length>0.51</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.12 0.34 0.49 1</ambient>
+          <diffuse>0.12 0.34 0.49 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="pump_flange_collision">
+        <pose>0.7 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.23</radius>
+            <length>0.11</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="pump_flange_visual">
+        <pose>0.7 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.23</radius>
+            <length>0.11</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.47 0.54 0.56 1</ambient>
+          <diffuse>0.47 0.54 0.56 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="motor_fin_0_visual">
+        <pose>-0.69 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.304</radius>
+            <length>0.024</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.17 0.44 0.39 1</ambient>
+          <diffuse>0.17 0.44 0.39 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="motor_fin_1_visual">
+        <pose>-0.617 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.304</radius>
+            <length>0.024</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.17 0.44 0.39 1</ambient>
+          <diffuse>0.17 0.44 0.39 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="motor_fin_2_visual">
+        <pose>-0.544 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.304</radius>
+            <length>0.024</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.17 0.44 0.39 1</ambient>
+          <diffuse>0.17 0.44 0.39 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="motor_fin_3_visual">
+        <pose>-0.471 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.304</radius>
+            <length>0.024</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.17 0.44 0.39 1</ambient>
+          <diffuse>0.17 0.44 0.39 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="motor_fin_4_visual">
+        <pose>-0.398 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.304</radius>
+            <length>0.024</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.17 0.44 0.39 1</ambient>
+          <diffuse>0.17 0.44 0.39 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="motor_fin_5_visual">
+        <pose>-0.325 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.304</radius>
+            <length>0.024</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.17 0.44 0.39 1</ambient>
+          <diffuse>0.17 0.44 0.39 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="motor_fin_6_visual">
+        <pose>-0.252 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.304</radius>
+            <length>0.024</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.17 0.44 0.39 1</ambient>
+          <diffuse>0.17 0.44 0.39 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="motor_fin_7_visual">
+        <pose>-0.179 0.11 0.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.304</radius>
+            <length>0.024</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.17 0.44 0.39 1</ambient>
+          <diffuse>0.17 0.44 0.39 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="delivery_pipe_0_collision">
+        <pose>0.38 0.11 1.28 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.114</radius>
+            <length>0.66</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="delivery_pipe_0_visual">
+        <pose>0.38 0.11 1.28 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.114</radius>
+            <length>0.66</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.12 0.34 0.49 1</ambient>
+          <diffuse>0.12 0.34 0.49 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="pipe_gasket_0_collision">
+        <pose>0.38 0.11 1.56 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.161</radius>
+            <length>0.06</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="pipe_gasket_0_visual">
+        <pose>0.38 0.11 1.56 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.161</radius>
+            <length>0.06</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.47 0.54 0.56 1</ambient>
+          <diffuse>0.47 0.54 0.56 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="delivery_pipe_1_collision">
+        <pose>0 0.11 1.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.114</radius>
+            <length>0.77</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="delivery_pipe_1_visual">
+        <pose>0 0.11 1.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.114</radius>
+            <length>0.77</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.12 0.34 0.49 1</ambient>
+          <diffuse>0.12 0.34 0.49 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="pipe_gasket_1_collision">
+        <pose>0 0.11 1.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.161</radius>
+            <length>0.06</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="pipe_gasket_1_visual">
+        <pose>0 0.11 1.68 0 1.57079633 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.161</radius>
+            <length>0.06</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.47 0.54 0.56 1</ambient>
+          <diffuse>0.47 0.54 0.56 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="delivery_pipe_2_collision">
+        <pose>-0.41 0.11 1.74 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.114</radius>
+            <length>0.62</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="delivery_pipe_2_visual">
+        <pose>-0.41 0.11 1.74 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.114</radius>
+            <length>0.62</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.12 0.34 0.49 1</ambient>
+          <diffuse>0.12 0.34 0.49 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="pipe_gasket_2_collision">
+        <pose>-0.41 0.11 2 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.161</radius>
+            <length>0.06</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="pipe_gasket_2_visual">
+        <pose>-0.41 0.11 2 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.161</radius>
+            <length>0.06</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.47 0.54 0.56 1</ambient>
+          <diffuse>0.47 0.54 0.56 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="skid_bollard_0_collision">
+        <pose>-0.89 -0.835 0.46 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.073</radius>
+            <length>0.92</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="skid_bollard_0_visual">
+        <pose>-0.89 -0.835 0.46 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.073</radius>
+            <length>0.92</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="bollard_band_0_visual">
+        <pose>-0.89 -0.835 0.75 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.074</radius>
+            <length>0.12</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.1 0.13 0.14 1</ambient>
+          <diffuse>0.1 0.13 0.14 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="skid_bollard_1_collision">
+        <pose>0.89 -0.835 0.46 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.073</radius>
+            <length>0.92</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="skid_bollard_1_visual">
+        <pose>0.89 -0.835 0.46 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.073</radius>
+            <length>0.92</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="bollard_band_1_visual">
+        <pose>0.89 -0.835 0.75 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.074</radius>
+            <length>0.12</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.1 0.13 0.14 1</ambient>
+          <diffuse>0.1 0.13 0.14 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,320 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="warehouse_arch_inspection_equipment">
+    <static>true</static>
+    <link name="structure">
+      <collision name="panel_collision">
+        <pose>5.9 5.85 3.09 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.34 0.46 1.38</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="panel_visual">
+        <pose>5.9 5.85 3.09 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.34 0.46 1.38</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.27 0.34 0.37 1</ambient>
+          <diffuse>0.27 0.34 0.37 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="panel_door_-1_visual">
+        <pose>5.565 5.608 3.1452 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.6097 0.022 1.0764</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.47 0.54 0.56 1</ambient>
+          <diffuse>0.47 0.54 0.56 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="panel_handle_-1_visual">
+        <pose>5.766 5.575 3.09 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.025 0.04 0.17</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.1 0.13 0.14 1</ambient>
+          <diffuse>0.1 0.13 0.14 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="panel_door_1_visual">
+        <pose>6.235 5.608 3.1452 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.6097 0.022 1.0764</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.47 0.54 0.56 1</ambient>
+          <diffuse>0.47 0.54 0.56 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="panel_handle_1_visual">
+        <pose>6.034 5.575 3.09 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.025 0.04 0.17</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.1 0.13 0.14 1</ambient>
+          <diffuse>0.1 0.13 0.14 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="panel_badge_visual">
+        <pose>6.2752 5.59 3.4764 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.17 0.008 0.115</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="instrument_bezel_visual">
+        <pose>5.5918 5.582 3.3384 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.32 0.035 0.24</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.1 0.13 0.14 1</ambient>
+          <diffuse>0.1 0.13 0.14 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="instrument_display_visual">
+        <pose>5.5918 5.563 3.3384 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.27 0.004 0.18</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.17 0.44 0.39 1</ambient>
+          <diffuse>0.17 0.44 0.39 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+          <emissive>0.05 0.16 0.12 1</emissive>
+        </material>
+      </visual>
+      <visual name="status_0_visual">
+        <pose>6.03 5.589 3.3108 1.57079633 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.026</radius>
+            <length>0.024</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.78 0.17 0.12 1</ambient>
+          <diffuse>0.78 0.17 0.12 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+          <emissive>0.1716 0.0374 0.0264 1</emissive>
+        </material>
+      </visual>
+      <visual name="status_1_visual">
+        <pose>6.112 5.589 3.3108 1.57079633 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.026</radius>
+            <length>0.024</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+          <emissive>0.2156 0.1496 0.0099 1</emissive>
+        </material>
+      </visual>
+      <visual name="status_2_visual">
+        <pose>6.194 5.589 3.3108 1.57079633 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.026</radius>
+            <length>0.024</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.24 0.79 0.46 1</ambient>
+          <diffuse>0.24 0.79 0.46 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+          <emissive>0.0528 0.1738 0.1012 1</emissive>
+        </material>
+      </visual>
+      <collision name="cabinet_collision">
+        <pose>4.1 5.85 2.88 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.96 0.48 0.96</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="cabinet_visual">
+        <pose>4.1 5.85 2.88 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.96 0.48 0.96</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.12 0.34 0.49 1</ambient>
+          <diffuse>0.12 0.34 0.49 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="cabinet_door_-1_visual">
+        <pose>3.86 5.598 2.9184 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.4368 0.022 0.7488</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.47 0.54 0.56 1</ambient>
+          <diffuse>0.47 0.54 0.56 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="cabinet_handle_-1_visual">
+        <pose>4.004 5.565 2.88 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.025 0.04 0.17</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.1 0.13 0.14 1</ambient>
+          <diffuse>0.1 0.13 0.14 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="cabinet_door_1_visual">
+        <pose>4.34 5.598 2.9184 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.4368 0.022 0.7488</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.47 0.54 0.56 1</ambient>
+          <diffuse>0.47 0.54 0.56 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="cabinet_handle_1_visual">
+        <pose>4.196 5.565 2.88 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.025 0.04 0.17</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.1 0.13 0.14 1</ambient>
+          <diffuse>0.1 0.13 0.14 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="cabinet_badge_visual">
+        <pose>4.3688 5.58 3.1488 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.17 0.008 0.115</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="photo_kickstand_visual">
+        <pose>4.1 5.90147405 3.45212369 0 -0.825692645 -1.57079633</pose>
+        <geometry>
+          <box>
+            <size>0.231623553 0.075 0.018</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.1 0.13 0.14 1</ambient>
+          <diffuse>0.1 0.13 0.14 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="photo_frame_collision">
+        <pose>4.1 5.80749329 3.54138849 -0.261799388 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.482 0.032 0.367</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="photo_frame_visual">
+        <pose>4.1 5.80749329 3.54138849 -0.261799388 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.482 0.032 0.367</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.1 0.13 0.14 1</ambient>
+          <diffuse>0.1 0.13 0.14 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="photo_mat_visual">
+        <pose>4.1 5.79203848 3.5455296 -0.261799388 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.456 0.004 0.349</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.86 0.87 0.82 1</ambient>
+          <diffuse>0.86 0.87 0.82 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="team_photo_visual">
+        <pose>4.1 5.7891407 3.54630606 -0.261799388 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://warehouse_arch_finishes/meshes/sign.obj</uri>
+            <scale>0.42 1 0.315</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1 1 1 1</ambient>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+          <pbr>
+            <metal>
+              <metalness>0</metalness>
+              <roughness>0.68</roughness>
+              <albedo_map>model://warehouse_arch_inspection_equipment/materials/textures/team_photo.jpg</albedo_map>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>
