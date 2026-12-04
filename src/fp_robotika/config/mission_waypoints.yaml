@@ -1,0 +1,26 @@
+warehouse_mission_node:
+  ros__parameters:
+    use_sim_time: true
+    odom_topic: /odom
+    mission_cmd_topic: /mission_cmd_vel
+    patrol_speed: 0.45
+    max_angular_speed: 0.65
+    heading_kp: 1.1
+    goal_tolerance: 0.75
+    stuck_timeout_sec: 6.0
+    stuck_min_displacement: 0.15
+    loop_patrol: true
+    # Flattened [x0, y0, x1, y1, ...] patrol waypoints through warehouse aisles
+    waypoints_flat:
+      - -6.0
+      - -2.5
+      - -1.0
+      - -4.2
+      - 5.5
+      - -4.2
+      - 5.5
+      - -0.5
+      - -1.5
+      - 4.0
+      - -6.0
+      - 2.5

@@ -1,0 +1,5 @@
+repositories:
+  unitree_go2_ros2:
+    type: git
+    url: https://github.com/khaledgabr77/unitree_go2_ros2.git
+    version: main

@@ -1,0 +1,30 @@
+# ROS 2 colcon build artifacts
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# External cloned dependencies inside src/ (managed via dependencies.repos)
+src/unitree_go2_ros2/
+
+# Editor / OS files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Gazebo / ROS bags / temporary logs
+*.bag
+*.db3
+*.mcap
+.gz/

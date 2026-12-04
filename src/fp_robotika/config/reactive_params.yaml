@@ -1,0 +1,16 @@
+reactive_avoider_node:
+  ros__parameters:
+    use_sim_time: true
+    scan_topic: /scan
+    mission_cmd_topic: /mission_cmd_vel
+    cmd_vel_topic: /cmd_vel
+    use_mission_input: true
+    cruise_speed: 0.45
+    avoid_turn_speed: 0.65
+    backup_speed: -0.18
+    front_stop_dist: 0.60
+    front_slow_dist: 1.30
+    side_clearance_dist: 0.75
+    wall_follow_gain: 0.45
+    smoothing_alpha: 0.35
+    control_rate_hz: 20.0
