@@ -3,7 +3,7 @@
 
 from dataclasses import dataclass
 import math
-from typing import Dict, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from geometry_msgs.msg import Twist
 import rclpy
@@ -25,6 +25,19 @@ class ReactiveConfig:
     side_clearance_dist: float = 0.75
     wall_follow_gain: float = 0.45
     smoothing_alpha: float = 0.35
+    lidar_min_hit_rank: int = 3
+    scan_timeout_sec: float = 1.0
+
+
+def _robust_sector_min(hits: List[float], range_max: float, min_hit_rank: int) -> float:
+    """Return the k-th smallest valid hit distance in a sector to reject single-ray noise."""
+    if not hits:
+        return range_max
+    rank = max(1, min_hit_rank)
+    hits.sort()
+    if len(hits) >= rank:
+        return hits[rank - 1]
+    return hits[0]
 
 
 def compute_sector_distances(
@@ -33,23 +46,25 @@ def compute_sector_distances(
     angle_increment: float,
     range_min: float,
     range_max: float,
+    min_hit_rank: int = 1,
 ) -> Dict[str, float]:
-    """Compute minimum valid distance in five robot-relative LiDAR sectors."""
-    sectors = {
-        'right': range_max,
-        'front_right': range_max,
-        'front': range_max,
-        'front_left': range_max,
-        'left': range_max,
+    """Compute robust minimum valid distance in five robot-relative LiDAR sectors."""
+    sector_hits: Dict[str, List[float]] = {
+        'right': [],
+        'front_right': [],
+        'front': [],
+        'front_left': [],
+        'left': [],
     }
 
     if angle_increment == 0.0:
-        return sectors
+        return {name: range_max for name in sector_hits}
 
+    min_valid_dist = max(range_min, 0.05)
     for idx, dist in enumerate(ranges):
         if math.isnan(dist) or math.isinf(dist):
             continue
-        if dist < max(range_min, 0.05) or dist > range_max:
+        if dist < min_valid_dist or dist > range_max:
             continue
 
         raw_angle = angle_min + idx * angle_increment
@@ -57,17 +72,20 @@ def compute_sector_distances(
         deg = math.degrees(angle)
 
         if -25.0 <= deg <= 25.0:
-            sectors['front'] = min(sectors['front'], dist)
+            sector_hits['front'].append(dist)
         elif 25.0 < deg <= 65.0:
-            sectors['front_left'] = min(sectors['front_left'], dist)
+            sector_hits['front_left'].append(dist)
         elif -65.0 <= deg < -25.0:
-            sectors['front_right'] = min(sectors['front_right'], dist)
+            sector_hits['front_right'].append(dist)
         elif 65.0 < deg <= 115.0:
-            sectors['left'] = min(sectors['left'], dist)
+            sector_hits['left'].append(dist)
         elif -115.0 <= deg < -65.0:
-            sectors['right'] = min(sectors['right'], dist)
+            sector_hits['right'].append(dist)
 
-    return sectors
+    return {
+        name: _robust_sector_min(hits, range_max, min_hit_rank)
+        for name, hits in sector_hits.items()
+    }
 
 
 def compute_reactive_command(
@@ -129,6 +147,8 @@ class ReactiveAvoiderNode(Node):
         self.declare_parameter('side_clearance_dist', 0.75)
         self.declare_parameter('wall_follow_gain', 0.45)
         self.declare_parameter('smoothing_alpha', 0.35)
+        self.declare_parameter('lidar_min_hit_rank', 3)
+        self.declare_parameter('scan_timeout_sec', 1.0)
         self.declare_parameter('control_rate_hz', 20.0)
 
         self.cfg = ReactiveConfig(
@@ -140,6 +160,8 @@ class ReactiveAvoiderNode(Node):
             side_clearance_dist=float(self.get_parameter('side_clearance_dist').value),
             wall_follow_gain=float(self.get_parameter('wall_follow_gain').value),
             smoothing_alpha=float(self.get_parameter('smoothing_alpha').value),
+            lidar_min_hit_rank=int(self.get_parameter('lidar_min_hit_rank').value),
+            scan_timeout_sec=float(self.get_parameter('scan_timeout_sec').value),
         )
 
         self.use_mission_input = bool(self.get_parameter('use_mission_input').value)
@@ -148,7 +170,8 @@ class ReactiveAvoiderNode(Node):
         cmd_vel_topic = str(self.get_parameter('cmd_vel_topic').value)
         control_rate_hz = float(self.get_parameter('control_rate_hz').value)
 
-        self.latest_sectors: Dict[str, float] | None = None
+        self.latest_sectors: Optional[Dict[str, float]] = None
+        self.last_scan_time = None
         self.mission_twist = Twist()
         self.mission_twist_time = self.get_clock().now()
         self.filtered_linear = 0.0
@@ -182,17 +205,38 @@ class ReactiveAvoiderNode(Node):
             msg.angle_increment,
             msg.range_min,
             msg.range_max,
+            min_hit_rank=self.cfg.lidar_min_hit_rank,
         )
+        self.last_scan_time = self.get_clock().now()
 
     def _on_mission_cmd(self, msg: Twist) -> None:
         self.mission_twist = msg
         self.mission_twist_time = self.get_clock().now()
 
+    def _publish_state(self, state: str, detail: str = '') -> None:
+        if state != self.current_state:
+            suffix = f' ({detail})' if detail else ''
+            self.get_logger().info(f'State transition: {self.current_state} -> {state}{suffix}')
+            self.current_state = state
+
+        state_msg = String()
+        state_msg.data = self.current_state
+        self.state_pub.publish(state_msg)
+
     def _control_loop(self) -> None:
-        if self.latest_sectors is None:
+        if self.latest_sectors is None or self.last_scan_time is None:
+            self._publish_state('WAIT_SCAN')
             return
 
         now = self.get_clock().now()
+        scan_age = (now - self.last_scan_time).nanoseconds * 1e-9
+        if scan_age > self.cfg.scan_timeout_sec:
+            self.filtered_linear = 0.0
+            self.filtered_angular = 0.0
+            self.cmd_pub.publish(Twist())
+            self._publish_state('SCAN_TIMEOUT', f'age={scan_age:.2f}s')
+            return
+
         mission_age = (now - self.mission_twist_time).nanoseconds * 1e-9
 
         if self.use_mission_input and mission_age < 1.0:
@@ -218,16 +262,7 @@ class ReactiveAvoiderNode(Node):
         cmd.angular.z = self.filtered_angular
         self.cmd_pub.publish(cmd)
 
-        if state != self.current_state:
-            self.get_logger().info(
-                f'State transition: {self.current_state} -> {state} '
-                f'(front={self.latest_sectors["front"]:.2f}m)'
-            )
-            self.current_state = state
-
-        state_msg = String()
-        state_msg.data = self.current_state
-        self.state_pub.publish(state_msg)
+        self._publish_state(state, f'front={self.latest_sectors["front"]:.2f}m')
 
 
 def main(args=None) -> None:
