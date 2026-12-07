@@ -1,44 +1,140 @@
 <?xml version="1.0" ?>
+<!--
+  warehouse_scout_fallback.sdf : self-contained Gazebo Harmonic stand-in for the
+  Unitree Go2 (robot_mode:=fallback). Zero external dependencies.
+
+  It mirrors the Go2 so reactive, mission and SLAM tuning carries over between modes:
+    * footprint        ~0.70 m x 0.32 m        (Go2: 0.70 x 0.31 m incl. legs)
+    * base_link height  0.225 m above floor     (Go2 CHAMP gait nominal_height: 0.225 m)
+    * 2D LiDAR          on the base_link z-axis, z=+0.125  ->  scan plane at z ~ 0.35 m
+    * mass              15 kg                   (Go2: ~15 kg)
+
+  Gazebo topics (bridged to ROS 2 by config/gz_bridge.yaml):
+    /cmd_vel   gz.msgs.Twist      in   DiffDrive command
+    /odom      gz.msgs.Odometry   out  frame odom -> base_link, 30 Hz
+    /tf        gz.msgs.Pose_V     out  odom -> base_link (DiffDrive)
+    /scan      gz.msgs.LaserScan  out  frame base_link, 360 beams, 10 Hz
+    /imu       gz.msgs.IMU        out  frame base_link, 50 Hz
+
+  Frames: the TF tree is just odom -> base_link. The LiDAR and IMU sit on the base_link z-axis
+  and stamp frame_id base_link, so the scan is exact in 2D without a static transform. Gazebo's
+  PosePublisher would only give model-scoped names (warehouse_scout::laser_link), which do not
+  join the odom -> base_link tree.
+-->
 <sdf version="1.9">
   <model name="warehouse_scout">
-    <pose>-6.0 -2.5 0.22 0 0 0</pose>
+    <!-- The model origin sits on the floor and base_link is lifted 0.225 m inside the model, so
+         `ros_gz_sim create` (which replaces this pose with -x/-y/-z, default 0 0 0) still puts the
+         wheels on the floor. The x/y below only apply when a world <include>s this file; the
+         launch must pass -x -6.0 -y -2.5 to reach Dev 1's spawn point. -->
+    <pose>-6.0 -2.5 0 0 0 0</pose>
 
+    <!-- ===================================================================== -->
+    <!-- base_link : chassis, casters, 2D LiDAR, IMU                             -->
+    <!-- ===================================================================== -->
     <link name="base_link">
+      <pose>0 0 0.225 0 0 0</pose>
       <inertial>
-        <mass>12.0</mass>
+        <pose>0 0 -0.02 0 0 0</pose>
+        <mass>15.0</mass>
         <inertia>
-          <ixx>0.25</ixx><ixy>0</ixy><ixz>0</ixz>
-          <iyy>0.55</iyy><iyz>0</iyz>
-          <izz>0.65</izz>
+          <ixx>0.085</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.475</iyy><iyz>0</iyz>
+          <izz>0.511</izz>
         </inertia>
       </inertial>
 
+      <!-- Body: Go2-sized trunk -->
       <collision name="chassis_col">
-        <geometry><box><size>0.68 0.34 0.16</size></box></geometry>
+        <geometry><box><size>0.60 0.22 0.14</size></box></geometry>
       </collision>
       <visual name="chassis_vis">
-        <geometry><box><size>0.68 0.34 0.16</size></box></geometry>
-        <material><ambient>0.18 0.20 0.24 1</ambient><diffuse>0.24 0.27 0.32 1</diffuse></material>
+        <geometry><box><size>0.60 0.22 0.14</size></box></geometry>
+        <material>
+          <ambient>0.18 0.20 0.24 1</ambient>
+          <diffuse>0.24 0.27 0.32 1</diffuse>
+          <specular>0.3 0.3 0.3 1</specular>
+        </material>
       </visual>
 
-      <!-- Front heading indicator -->
+      <!-- Head (front bumper) so the overall length matches the Go2's ~0.70 m -->
+      <collision name="head_col">
+        <pose>0.32 0 0.01 0 0 0</pose>
+        <geometry><box><size>0.06 0.18 0.10</size></box></geometry>
+      </collision>
       <visual name="head_vis">
-        <pose>0.30 0 0.08 0 0 0</pose>
-        <geometry><box><size>0.12 0.20 0.08</size></box></geometry>
-        <material><ambient>0.10 0.65 0.85 1</ambient><diffuse>0.12 0.72 0.92 1</diffuse></material>
+        <pose>0.32 0 0.01 0 0 0</pose>
+        <geometry><box><size>0.06 0.18 0.10</size></box></geometry>
+        <material>
+          <ambient>0.10 0.65 0.85 1</ambient>
+          <diffuse>0.12 0.72 0.92 1</diffuse>
+        </material>
       </visual>
 
-      <!-- 2D LiDAR sensor mounted on top of chassis -->
+      <!-- Rear tail light, makes heading obvious in the Gazebo/video view -->
+      <visual name="tail_vis">
+        <pose>-0.305 0 0.03 0 0 0</pose>
+        <geometry><box><size>0.01 0.14 0.03</size></box></geometry>
+        <material>
+          <ambient>0.80 0.10 0.10 1</ambient>
+          <diffuse>0.90 0.12 0.12 1</diffuse>
+          <emissive>0.60 0.05 0.05 1</emissive>
+        </material>
+      </visual>
+
+      <!-- Frictionless caster spheres (front and rear) give clean differential-drive turning -->
+      <collision name="front_caster_col">
+        <pose>0.24 0 -0.175 0 0 0</pose>
+        <geometry><sphere><radius>0.05</radius></sphere></geometry>
+        <surface>
+          <friction>
+            <ode><mu>0.0</mu><mu2>0.0</mu2></ode>
+            <bullet><friction>0.0</friction><friction2>0.0</friction2><rolling_friction>0.0</rolling_friction></bullet>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="front_caster_vis">
+        <pose>0.24 0 -0.175 0 0 0</pose>
+        <geometry><sphere><radius>0.05</radius></sphere></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material>
+      </visual>
+      <collision name="rear_caster_col">
+        <pose>-0.24 0 -0.175 0 0 0</pose>
+        <geometry><sphere><radius>0.05</radius></sphere></geometry>
+        <surface>
+          <friction>
+            <ode><mu>0.0</mu><mu2>0.0</mu2></ode>
+            <bullet><friction>0.0</friction><friction2>0.0</friction2><rolling_friction>0.0</rolling_friction></bullet>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="rear_caster_vis">
+        <pose>-0.24 0 -0.175 0 0 0</pose>
+        <geometry><sphere><radius>0.05</radius></sphere></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material>
+      </visual>
+
+      <!-- 2D LiDAR on the base_link z-axis: scan plane at z ~ 0.35 m above the floor -->
+      <visual name="lidar_mast_vis">
+        <pose>0 0 0.08 0 0 0</pose>
+        <geometry><cylinder><radius>0.025</radius><length>0.02</length></cylinder></geometry>
+        <material><ambient>0.10 0.10 0.10 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material>
+      </visual>
       <visual name="lidar_vis">
-        <pose>0.18 0 0.14 0 0 0</pose>
-        <geometry><cylinder><radius>0.05</radius><length>0.08</length></cylinder></geometry>
-        <material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material>
+        <pose>0 0 0.115 0 0 0</pose>
+        <geometry><cylinder><radius>0.04</radius><length>0.05</length></cylinder></geometry>
+        <material>
+          <ambient>0.05 0.05 0.05 1</ambient>
+          <diffuse>0.08 0.08 0.08 1</diffuse>
+          <specular>0.5 0.5 0.5 1</specular>
+        </material>
       </visual>
-
       <sensor name="gpu_lidar" type="gpu_lidar">
-        <pose>0.18 0 0.16 0 0 0</pose>
-        <topic>/scan</topic>
+        <pose>0 0 0.125 0 0 0</pose>
+        <always_on>1</always_on>
         <update_rate>10</update_rate>
+        <visualize>true</visualize>
+        <topic>/scan</topic>
         <gz_frame_id>base_link</gz_frame_id>
         <lidar>
           <scan>
@@ -48,85 +144,120 @@
               <min_angle>-3.14159</min_angle>
               <max_angle>3.14159</max_angle>
             </horizontal>
+            <vertical>
+              <samples>1</samples>
+              <resolution>1</resolution>
+              <min_angle>0</min_angle>
+              <max_angle>0</max_angle>
+            </vertical>
           </scan>
           <range>
-            <min>0.15</min>
+            <!-- 0.12 m clears the scanner housing; the body stays below the scan plane -->
+            <min>0.12</min>
             <max>12.0</max>
             <resolution>0.01</resolution>
           </range>
         </lidar>
-        <always_on>1</always_on>
-        <visualize>true</visualize>
       </sensor>
 
+      <!-- IMU at the base_link origin (Go2 imu_link also sits at the trunk origin) -->
       <sensor name="imu_sensor" type="imu">
         <always_on>1</always_on>
         <update_rate>50</update_rate>
+        <visualize>false</visualize>
         <topic>/imu</topic>
         <gz_frame_id>base_link</gz_frame_id>
       </sensor>
     </link>
 
-    <!-- 4 wheels (skid-steer / diff-drive footprint matching quadruped scale) -->
-    <link name="front_left_wheel">
-      <pose>0.22 0.21 -0.06 -1.5708 0 0</pose>
-      <inertial><mass>1.0</mass><inertia><ixx>0.01</ixx><iyy>0.01</iyy><izz>0.01</izz></inertia></inertial>
-      <collision name="col"><geometry><cylinder><radius>0.12</radius><length>0.06</length></cylinder></geometry></collision>
-      <visual name="vis"><geometry><cylinder><radius>0.12</radius><length>0.06</length></cylinder></geometry>
-        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material>
+    <!-- ===================================================================== -->
+    <!-- Drive wheels (differential drive at the body center)                    -->
+    <!-- ===================================================================== -->
+    <link name="left_wheel">
+      <pose relative_to="base_link">0 0.135 -0.125 -1.5707963 0 0</pose>
+      <inertial>
+        <mass>0.8</mass>
+        <inertia>
+          <ixx>0.00217</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.00217</iyy><iyz>0</iyz>
+          <izz>0.004</izz>
+        </inertia>
+      </inertial>
+      <collision name="col">
+        <geometry><cylinder><radius>0.10</radius><length>0.05</length></cylinder></geometry>
+        <surface>
+          <friction>
+            <ode><mu>1.0</mu><mu2>1.0</mu2></ode>
+            <bullet><friction>1.0</friction><friction2>1.0</friction2></bullet>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="vis">
+        <geometry><cylinder><radius>0.10</radius><length>0.05</length></cylinder></geometry>
+        <material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material>
+      </visual>
+      <visual name="hub_vis">
+        <pose>0 0 0.026 0 0 0</pose>
+        <geometry><cylinder><radius>0.04</radius><length>0.004</length></cylinder></geometry>
+        <material><ambient>0.95 0.75 0.05 1</ambient><diffuse>0.98 0.80 0.08 1</diffuse></material>
       </visual>
     </link>
-    <joint name="front_left_wheel_joint" type="revolute">
-      <parent>base_link</parent><child>front_left_wheel</child>
-      <axis><xyz>0 0 1</xyz></axis>
+    <joint name="left_wheel_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>left_wheel</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+      </axis>
     </joint>
 
-    <link name="front_right_wheel">
-      <pose>0.22 -0.21 -0.06 -1.5708 0 0</pose>
-      <inertial><mass>1.0</mass><inertia><ixx>0.01</ixx><iyy>0.01</iyy><izz>0.01</izz></inertia></inertial>
-      <collision name="col"><geometry><cylinder><radius>0.12</radius><length>0.06</length></cylinder></geometry></collision>
-      <visual name="vis"><geometry><cylinder><radius>0.12</radius><length>0.06</length></cylinder></geometry>
-        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material>
+    <link name="right_wheel">
+      <pose relative_to="base_link">0 -0.135 -0.125 -1.5707963 0 0</pose>
+      <inertial>
+        <mass>0.8</mass>
+        <inertia>
+          <ixx>0.00217</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.00217</iyy><iyz>0</iyz>
+          <izz>0.004</izz>
+        </inertia>
+      </inertial>
+      <collision name="col">
+        <geometry><cylinder><radius>0.10</radius><length>0.05</length></cylinder></geometry>
+        <surface>
+          <friction>
+            <ode><mu>1.0</mu><mu2>1.0</mu2></ode>
+            <bullet><friction>1.0</friction><friction2>1.0</friction2></bullet>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="vis">
+        <geometry><cylinder><radius>0.10</radius><length>0.05</length></cylinder></geometry>
+        <material><ambient>0.08 0.08 0.08 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material>
+      </visual>
+      <visual name="hub_vis">
+        <pose>0 0 -0.026 0 0 0</pose>
+        <geometry><cylinder><radius>0.04</radius><length>0.004</length></cylinder></geometry>
+        <material><ambient>0.95 0.75 0.05 1</ambient><diffuse>0.98 0.80 0.08 1</diffuse></material>
       </visual>
     </link>
-    <joint name="front_right_wheel_joint" type="revolute">
-      <parent>base_link</parent><child>front_right_wheel</child>
-      <axis><xyz>0 0 1</xyz></axis>
+    <joint name="right_wheel_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>right_wheel</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+      </axis>
     </joint>
 
-    <link name="rear_left_wheel">
-      <pose>-0.22 0.21 -0.06 -1.5708 0 0</pose>
-      <inertial><mass>1.0</mass><inertia><ixx>0.01</ixx><iyy>0.01</iyy><izz>0.01</izz></inertia></inertial>
-      <collision name="col"><geometry><cylinder><radius>0.12</radius><length>0.06</length></cylinder></geometry></collision>
-      <visual name="vis"><geometry><cylinder><radius>0.12</radius><length>0.06</length></cylinder></geometry>
-        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material>
-      </visual>
-    </link>
-    <joint name="rear_left_wheel_joint" type="revolute">
-      <parent>base_link</parent><child>rear_left_wheel</child>
-      <axis><xyz>0 0 1</xyz></axis>
-    </joint>
-
-    <link name="rear_right_wheel">
-      <pose>-0.22 -0.21 -0.06 -1.5708 0 0</pose>
-      <inertial><mass>1.0</mass><inertia><ixx>0.01</ixx><iyy>0.01</iyy><izz>0.01</izz></inertia></inertial>
-      <collision name="col"><geometry><cylinder><radius>0.12</radius><length>0.06</length></cylinder></geometry></collision>
-      <visual name="vis"><geometry><cylinder><radius>0.12</radius><length>0.06</length></cylinder></geometry>
-        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material>
-      </visual>
-    </link>
-    <joint name="rear_right_wheel_joint" type="revolute">
-      <parent>base_link</parent><child>rear_right_wheel</child>
-      <axis><xyz>0 0 1</xyz></axis>
-    </joint>
-
+    <!-- ===================================================================== -->
+    <!-- Plugins                                                                 -->
+    <!-- ===================================================================== -->
+    <!-- Differential drive -->
     <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
-      <left_joint>front_left_wheel_joint</left_joint>
-      <left_joint>rear_left_wheel_joint</left_joint>
-      <right_joint>front_right_wheel_joint</right_joint>
-      <right_joint>rear_right_wheel_joint</right_joint>
-      <wheel_separation>0.42</wheel_separation>
-      <wheel_radius>0.12</wheel_radius>
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.27</wheel_separation>
+      <wheel_radius>0.10</wheel_radius>
       <odom_publish_frequency>30</odom_publish_frequency>
       <topic>/cmd_vel</topic>
       <odom_topic>/odom</odom_topic>
@@ -134,5 +265,6 @@
       <frame_id>odom</frame_id>
       <child_frame_id>base_link</child_frame_id>
     </plugin>
+
   </model>
 </sdf>
