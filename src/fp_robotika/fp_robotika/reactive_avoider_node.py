@@ -288,24 +288,29 @@ class ReactiveAvoiderNode(Node):
         self.declare_parameter('scan_timeout_sec', 1.0)
         self.declare_parameter('control_rate_hz', 20.0)
 
+        front_stop = max(0.20, float(self.get_parameter('front_stop_dist').value))
+        front_slow = max(front_stop + 0.15, float(self.get_parameter('front_slow_dist').value))
+        front_clear = max(front_slow + 0.10, float(self.get_parameter('front_clear_dist').value))
+        smoothing_alpha = min(1.0, max(0.05, float(self.get_parameter('smoothing_alpha').value)))
+
         self.cfg = ReactiveConfig(
             cruise_speed=float(self.get_parameter('cruise_speed').value),
             avoid_turn_speed=float(self.get_parameter('avoid_turn_speed').value),
             backup_speed=float(self.get_parameter('backup_speed').value),
-            front_stop_dist=float(self.get_parameter('front_stop_dist').value),
-            front_slow_dist=float(self.get_parameter('front_slow_dist').value),
-            front_clear_dist=float(self.get_parameter('front_clear_dist').value),
+            front_stop_dist=front_stop,
+            front_slow_dist=front_slow,
+            front_clear_dist=front_clear,
             side_clearance_dist=float(self.get_parameter('side_clearance_dist').value),
             aisle_detect_dist=float(self.get_parameter('aisle_detect_dist').value),
             wall_follow_gain=float(self.get_parameter('wall_follow_gain').value),
-            smoothing_alpha=float(self.get_parameter('smoothing_alpha').value),
+            smoothing_alpha=smoothing_alpha,
             max_linear_accel=float(self.get_parameter('max_linear_accel').value),
             max_angular_accel=float(self.get_parameter('max_angular_accel').value),
             min_avoid_duration=float(self.get_parameter('min_avoid_duration').value),
             min_recovery_duration=float(self.get_parameter('min_recovery_duration').value),
             recovery_clear_margin=float(self.get_parameter('recovery_clear_margin').value),
-            lidar_min_hit_rank=int(self.get_parameter('lidar_min_hit_rank').value),
-            scan_timeout_sec=float(self.get_parameter('scan_timeout_sec').value),
+            lidar_min_hit_rank=max(1, int(self.get_parameter('lidar_min_hit_rank').value)),
+            scan_timeout_sec=max(0.2, float(self.get_parameter('scan_timeout_sec').value)),
         )
 
         self.use_mission_input = bool(self.get_parameter('use_mission_input').value)

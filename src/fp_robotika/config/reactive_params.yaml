@@ -5,12 +5,29 @@ reactive_avoider_node:
     mission_cmd_topic: /mission_cmd_vel
     cmd_vel_topic: /cmd_vel
     use_mission_input: true
+
+    # Quadruped (Unitree Go2 CHAMP) velocity & smoothness limits
     cruise_speed: 0.45
     avoid_turn_speed: 0.65
     backup_speed: -0.18
+    smoothing_alpha: 0.35
+    max_linear_accel: 0.75
+    max_angular_accel: 1.50
+    control_rate_hz: 20.0
+
+    # Warehouse aisle & obstacle clearance thresholds (meters)
     front_stop_dist: 0.60
     front_slow_dist: 1.30
+    front_clear_dist: 1.60
     side_clearance_dist: 0.75
+    aisle_detect_dist: 1.70
     wall_follow_gain: 0.45
-    smoothing_alpha: 0.35
-    control_rate_hz: 20.0
+
+    # Anti-oscillation hysteresis & dead-end recovery timing (seconds / meters)
+    min_avoid_duration: 0.85
+    min_recovery_duration: 0.65
+    recovery_clear_margin: 0.25
+
+    # LiDAR robustness & sensor watchdog
+    lidar_min_hit_rank: 3
+    scan_timeout_sec: 1.0
