@@ -1,27 +1,90 @@
 <?xml version="1.0" ?>
+<!--
+  warehouse_obstacles : EUR pallet (1.20 x 0.80 x 0.144 m) carrying a neat 3-tier carton stack.
+  Overall 1.20 x 0.80 x 0.98 m, static. Collision is 4 bounding boxes (cheap physics), visuals
+  are detailed (deck boards, blocks, tape, labels). The cartons fill the 2D LiDAR plane
+  (z ~ 0.35 m) for reactive-avoidance tests in the aisles.
+-->
 <sdf version="1.9">
   <model name="warehouse_pallet_crate">
     <static>true</static>
     <link name="obstacle_link">
-      <collision name="pallet_col">
-        <pose>0 0 0.075 0 0 0</pose>
-        <geometry><box><size>1.0 0.8 0.15</size></box></geometry>
-      </collision>
-      <visual name="pallet_vis">
-        <pose>0 0 0.075 0 0 0</pose>
-        <geometry><box><size>1.0 0.8 0.15</size></box></geometry>
-        <material><ambient>0.48 0.34 0.18 1</ambient><diffuse>0.55 0.40 0.22 1</diffuse></material>
-      </visual>
-
-      <collision name="crate_col">
-        <pose>0 0 0.45 0 0 0</pose>
-        <geometry><box><size>0.85 0.65 0.60</size></box></geometry>
-      </collision>
-      <visual name="crate_vis">
-        <pose>0 0 0.45 0 0 0</pose>
-        <geometry><box><size>0.85 0.65 0.60</size></box></geometry>
-        <material><ambient>0.72 0.56 0.36 1</ambient><diffuse>0.78 0.62 0.42 1</diffuse></material>
-      </visual>
+      <!-- ===== Collision: four bounding boxes keep the physics cheap ===== -->
+      <collision name="pallet_col"><pose>0 0 0.072 0 0 0</pose><geometry><box><size>1.2 0.8 0.144</size></box></geometry></collision>
+      <collision name="tier1_col"><pose>0 0 0.304 0 0 0</pose><geometry><box><size>1.19 0.79 0.32</size></box></geometry></collision>
+      <collision name="tier2_col"><pose>0 0 0.604 0 0 0</pose><geometry><box><size>1.19 0.79 0.28</size></box></geometry></collision>
+      <collision name="tier3_col"><pose>0 0 0.864 0 0 0</pose><geometry><box><size>0.79 0.39 0.24</size></box></geometry></collision>
+      <!-- ===== EUR pallet: bottom boards, 9 blocks, stringers, 5 top deck boards ===== -->
+      <visual name="pallet_bottom_0"><pose>0 -0.35 0.011 0 0 0</pose><geometry><box><size>1.2 0.1 0.022</size></box></geometry><material><ambient>0.42 0.3 0.17 1</ambient><diffuse>0.56 0.41 0.24 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_bottom_1"><pose>0 0 0.011 0 0 0</pose><geometry><box><size>1.2 0.145 0.022</size></box></geometry><material><ambient>0.42 0.3 0.17 1</ambient><diffuse>0.56 0.41 0.24 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_bottom_2"><pose>0 0.35 0.011 0 0 0</pose><geometry><box><size>1.2 0.1 0.022</size></box></geometry><material><ambient>0.42 0.3 0.17 1</ambient><diffuse>0.56 0.41 0.24 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_block_0"><pose>-0.5275 -0.35 0.061 0 0 0</pose><geometry><box><size>0.145 0.1 0.078</size></box></geometry><material><ambient>0.42 0.3 0.17 1</ambient><diffuse>0.56 0.41 0.24 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_block_1"><pose>-0.5275 0 0.061 0 0 0</pose><geometry><box><size>0.145 0.145 0.078</size></box></geometry><material><ambient>0.42 0.3 0.17 1</ambient><diffuse>0.56 0.41 0.24 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_block_2"><pose>-0.5275 0.35 0.061 0 0 0</pose><geometry><box><size>0.145 0.1 0.078</size></box></geometry><material><ambient>0.42 0.3 0.17 1</ambient><diffuse>0.56 0.41 0.24 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_block_3"><pose>0 -0.35 0.061 0 0 0</pose><geometry><box><size>0.145 0.1 0.078</size></box></geometry><material><ambient>0.42 0.3 0.17 1</ambient><diffuse>0.56 0.41 0.24 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_block_4"><pose>0 0 0.061 0 0 0</pose><geometry><box><size>0.145 0.145 0.078</size></box></geometry><material><ambient>0.42 0.3 0.17 1</ambient><diffuse>0.56 0.41 0.24 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_block_5"><pose>0 0.35 0.061 0 0 0</pose><geometry><box><size>0.145 0.1 0.078</size></box></geometry><material><ambient>0.42 0.3 0.17 1</ambient><diffuse>0.56 0.41 0.24 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_block_6"><pose>0.5275 -0.35 0.061 0 0 0</pose><geometry><box><size>0.145 0.1 0.078</size></box></geometry><material><ambient>0.42 0.3 0.17 1</ambient><diffuse>0.56 0.41 0.24 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_block_7"><pose>0.5275 0 0.061 0 0 0</pose><geometry><box><size>0.145 0.145 0.078</size></box></geometry><material><ambient>0.42 0.3 0.17 1</ambient><diffuse>0.56 0.41 0.24 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_block_8"><pose>0.5275 0.35 0.061 0 0 0</pose><geometry><box><size>0.145 0.1 0.078</size></box></geometry><material><ambient>0.42 0.3 0.17 1</ambient><diffuse>0.56 0.41 0.24 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_stringer_0"><pose>-0.5275 0 0.111 0 0 0</pose><geometry><box><size>0.145 0.8 0.022</size></box></geometry><material><ambient>0.5 0.36 0.2 1</ambient><diffuse>0.66 0.49 0.29 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_stringer_1"><pose>0 0 0.111 0 0 0</pose><geometry><box><size>0.145 0.8 0.022</size></box></geometry><material><ambient>0.5 0.36 0.2 1</ambient><diffuse>0.66 0.49 0.29 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_stringer_2"><pose>0.5275 0 0.111 0 0 0</pose><geometry><box><size>0.145 0.8 0.022</size></box></geometry><material><ambient>0.5 0.36 0.2 1</ambient><diffuse>0.66 0.49 0.29 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_deck_0"><pose>0 -0.3275 0.133 0 0 0</pose><geometry><box><size>1.2 0.145 0.022</size></box></geometry><material><ambient>0.5 0.36 0.2 1</ambient><diffuse>0.66 0.49 0.29 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_deck_1"><pose>0 -0.1638 0.133 0 0 0</pose><geometry><box><size>1.2 0.1 0.022</size></box></geometry><material><ambient>0.5 0.36 0.2 1</ambient><diffuse>0.66 0.49 0.29 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_deck_2"><pose>0 0 0.133 0 0 0</pose><geometry><box><size>1.2 0.145 0.022</size></box></geometry><material><ambient>0.5 0.36 0.2 1</ambient><diffuse>0.66 0.49 0.29 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_deck_3"><pose>0 0.1638 0.133 0 0 0</pose><geometry><box><size>1.2 0.1 0.022</size></box></geometry><material><ambient>0.5 0.36 0.2 1</ambient><diffuse>0.66 0.49 0.29 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="pallet_deck_4"><pose>0 0.3275 0.133 0 0 0</pose><geometry><box><size>1.2 0.145 0.022</size></box></geometry><material><ambient>0.5 0.36 0.2 1</ambient><diffuse>0.66 0.49 0.29 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <!-- ===== Tier 1: 3 x 2 cartons, 0.39 x 0.39 x 0.32 m ===== -->
+      <visual name="t1_carton_0"><pose>-0.4 -0.2 0.304 0 0 0</pose><geometry><box><size>0.39 0.39 0.32</size></box></geometry><material><ambient>0.663 0.5185 0.34 1</ambient><diffuse>0.78 0.61 0.4 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="t1_carton_0_label"><pose>-0.34 -0.3955 0.3424 0 0 0</pose><geometry><box><size>0.14 0.003 0.09</size></box></geometry><material><ambient>0.92 0.92 0.9 1</ambient><diffuse>0.97 0.97 0.95 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t1_carton_0_label_mark"><pose>-0.46 -0.3958 0.3424 0 0 0</pose><geometry><box><size>0.03 0.004 0.03</size></box></geometry><material><ambient>0.75 0.1 0.08 1</ambient><diffuse>0.85 0.12 0.1 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t1_carton_1"><pose>-0.4 0.2 0.304 0 0 0</pose><geometry><box><size>0.39 0.39 0.32</size></box></geometry><material><ambient>0.612 0.4675 0.2975 1</ambient><diffuse>0.72 0.55 0.35 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="t1_carton_1_label"><pose>-0.34 0.3955 0.3424 0 0 0</pose><geometry><box><size>0.14 0.003 0.09</size></box></geometry><material><ambient>0.92 0.92 0.9 1</ambient><diffuse>0.97 0.97 0.95 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t1_carton_1_label_mark"><pose>-0.46 0.3958 0.3424 0 0 0</pose><geometry><box><size>0.03 0.004 0.03</size></box></geometry><material><ambient>0.75 0.1 0.08 1</ambient><diffuse>0.85 0.12 0.1 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t1_carton_2"><pose>0 -0.2 0.304 0 0 0</pose><geometry><box><size>0.39 0.39 0.32</size></box></geometry><material><ambient>0.697 0.561 0.3825 1</ambient><diffuse>0.82 0.66 0.45 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="t1_carton_2_label"><pose>0.06 -0.3955 0.3424 0 0 0</pose><geometry><box><size>0.14 0.003 0.09</size></box></geometry><material><ambient>0.92 0.92 0.9 1</ambient><diffuse>0.97 0.97 0.95 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t1_carton_2_label_mark"><pose>-0.06 -0.3958 0.3424 0 0 0</pose><geometry><box><size>0.03 0.004 0.03</size></box></geometry><material><ambient>0.75 0.1 0.08 1</ambient><diffuse>0.85 0.12 0.1 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t1_carton_3"><pose>0 0.2 0.304 0 0 0</pose><geometry><box><size>0.39 0.39 0.32</size></box></geometry><material><ambient>0.6375 0.493 0.3145 1</ambient><diffuse>0.75 0.58 0.37 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="t1_carton_3_label"><pose>0.06 0.3955 0.3424 0 0 0</pose><geometry><box><size>0.14 0.003 0.09</size></box></geometry><material><ambient>0.92 0.92 0.9 1</ambient><diffuse>0.97 0.97 0.95 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t1_carton_3_label_mark"><pose>-0.06 0.3958 0.3424 0 0 0</pose><geometry><box><size>0.03 0.004 0.03</size></box></geometry><material><ambient>0.75 0.1 0.08 1</ambient><diffuse>0.85 0.12 0.1 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t1_carton_4"><pose>0.4 -0.2 0.304 0 0 0</pose><geometry><box><size>0.39 0.39 0.32</size></box></geometry><material><ambient>0.663 0.5185 0.34 1</ambient><diffuse>0.78 0.61 0.4 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="t1_carton_4_label"><pose>0.46 -0.3955 0.3424 0 0 0</pose><geometry><box><size>0.14 0.003 0.09</size></box></geometry><material><ambient>0.92 0.92 0.9 1</ambient><diffuse>0.97 0.97 0.95 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t1_carton_4_label_mark"><pose>0.34 -0.3958 0.3424 0 0 0</pose><geometry><box><size>0.03 0.004 0.03</size></box></geometry><material><ambient>0.75 0.1 0.08 1</ambient><diffuse>0.85 0.12 0.1 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t1_carton_5"><pose>0.4 0.2 0.304 0 0 0</pose><geometry><box><size>0.39 0.39 0.32</size></box></geometry><material><ambient>0.612 0.4675 0.2975 1</ambient><diffuse>0.72 0.55 0.35 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="t1_carton_5_label"><pose>0.46 0.3955 0.3424 0 0 0</pose><geometry><box><size>0.14 0.003 0.09</size></box></geometry><material><ambient>0.92 0.92 0.9 1</ambient><diffuse>0.97 0.97 0.95 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t1_carton_5_label_mark"><pose>0.34 0.3958 0.3424 0 0 0</pose><geometry><box><size>0.03 0.004 0.03</size></box></geometry><material><ambient>0.75 0.1 0.08 1</ambient><diffuse>0.85 0.12 0.1 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <!-- ===== Tier 2: 3 x 2 cartons, 0.39 x 0.39 x 0.28 m ===== -->
+      <visual name="t2_carton_6"><pose>-0.4 -0.2 0.604 0 0 0</pose><geometry><box><size>0.39 0.39 0.28</size></box></geometry><material><ambient>0.6375 0.493 0.3145 1</ambient><diffuse>0.75 0.58 0.37 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="t2_carton_6_tape"><pose>-0.4 -0.2 0.7445 0 0 0</pose><geometry><box><size>0.06 0.392 0.003</size></box></geometry><material><ambient>0.62 0.48 0.3 1</ambient><diffuse>0.7 0.55 0.34 1</diffuse><specular>0.3 0.3 0.3 1</specular></material></visual>
+      <visual name="t2_carton_6_label"><pose>-0.34 -0.3955 0.6376 0 0 0</pose><geometry><box><size>0.14 0.003 0.09</size></box></geometry><material><ambient>0.92 0.92 0.9 1</ambient><diffuse>0.97 0.97 0.95 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t2_carton_6_label_mark"><pose>-0.46 -0.3958 0.6376 0 0 0</pose><geometry><box><size>0.03 0.004 0.03</size></box></geometry><material><ambient>0.75 0.1 0.08 1</ambient><diffuse>0.85 0.12 0.1 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t2_carton_7"><pose>-0.4 0.2 0.604 0 0 0</pose><geometry><box><size>0.39 0.39 0.28</size></box></geometry><material><ambient>0.663 0.5185 0.34 1</ambient><diffuse>0.78 0.61 0.4 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="t2_carton_7_tape"><pose>-0.4 0.2 0.7445 0 0 0</pose><geometry><box><size>0.06 0.392 0.003</size></box></geometry><material><ambient>0.62 0.48 0.3 1</ambient><diffuse>0.7 0.55 0.34 1</diffuse><specular>0.3 0.3 0.3 1</specular></material></visual>
+      <visual name="t2_carton_7_label"><pose>-0.34 0.3955 0.6376 0 0 0</pose><geometry><box><size>0.14 0.003 0.09</size></box></geometry><material><ambient>0.92 0.92 0.9 1</ambient><diffuse>0.97 0.97 0.95 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t2_carton_7_label_mark"><pose>-0.46 0.3958 0.6376 0 0 0</pose><geometry><box><size>0.03 0.004 0.03</size></box></geometry><material><ambient>0.75 0.1 0.08 1</ambient><diffuse>0.85 0.12 0.1 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t2_carton_8"><pose>0 -0.2 0.604 0 0 0</pose><geometry><box><size>0.39 0.39 0.28</size></box></geometry><material><ambient>0.612 0.4675 0.2975 1</ambient><diffuse>0.72 0.55 0.35 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="t2_carton_8_tape"><pose>0 -0.2 0.7445 0 0 0</pose><geometry><box><size>0.06 0.392 0.003</size></box></geometry><material><ambient>0.62 0.48 0.3 1</ambient><diffuse>0.7 0.55 0.34 1</diffuse><specular>0.3 0.3 0.3 1</specular></material></visual>
+      <visual name="t2_carton_9"><pose>0 0.2 0.604 0 0 0</pose><geometry><box><size>0.39 0.39 0.28</size></box></geometry><material><ambient>0.697 0.561 0.3825 1</ambient><diffuse>0.82 0.66 0.45 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="t2_carton_9_tape"><pose>0 0.2 0.7445 0 0 0</pose><geometry><box><size>0.06 0.392 0.003</size></box></geometry><material><ambient>0.62 0.48 0.3 1</ambient><diffuse>0.7 0.55 0.34 1</diffuse><specular>0.3 0.3 0.3 1</specular></material></visual>
+      <visual name="t2_carton_10"><pose>0.4 -0.2 0.604 0 0 0</pose><geometry><box><size>0.39 0.39 0.28</size></box></geometry><material><ambient>0.6375 0.493 0.3145 1</ambient><diffuse>0.75 0.58 0.37 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="t2_carton_10_tape"><pose>0.4 -0.2 0.7445 0 0 0</pose><geometry><box><size>0.06 0.392 0.003</size></box></geometry><material><ambient>0.62 0.48 0.3 1</ambient><diffuse>0.7 0.55 0.34 1</diffuse><specular>0.3 0.3 0.3 1</specular></material></visual>
+      <visual name="t2_carton_10_label"><pose>0.46 -0.3955 0.6376 0 0 0</pose><geometry><box><size>0.14 0.003 0.09</size></box></geometry><material><ambient>0.92 0.92 0.9 1</ambient><diffuse>0.97 0.97 0.95 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t2_carton_10_label_mark"><pose>0.34 -0.3958 0.6376 0 0 0</pose><geometry><box><size>0.03 0.004 0.03</size></box></geometry><material><ambient>0.75 0.1 0.08 1</ambient><diffuse>0.85 0.12 0.1 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t2_carton_11"><pose>0.4 0.2 0.604 0 0 0</pose><geometry><box><size>0.39 0.39 0.28</size></box></geometry><material><ambient>0.663 0.5185 0.34 1</ambient><diffuse>0.78 0.61 0.4 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="t2_carton_11_tape"><pose>0.4 0.2 0.7445 0 0 0</pose><geometry><box><size>0.06 0.392 0.003</size></box></geometry><material><ambient>0.62 0.48 0.3 1</ambient><diffuse>0.7 0.55 0.34 1</diffuse><specular>0.3 0.3 0.3 1</specular></material></visual>
+      <visual name="t2_carton_11_label"><pose>0.46 0.3955 0.6376 0 0 0</pose><geometry><box><size>0.14 0.003 0.09</size></box></geometry><material><ambient>0.92 0.92 0.9 1</ambient><diffuse>0.97 0.97 0.95 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="t2_carton_11_label_mark"><pose>0.34 0.3958 0.6376 0 0 0</pose><geometry><box><size>0.03 0.004 0.03</size></box></geometry><material><ambient>0.75 0.1 0.08 1</ambient><diffuse>0.85 0.12 0.1 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <!-- ===== Tier 3: 2 cartons centered, 0.39 x 0.39 x 0.24 m (top at 0.984 m) ===== -->
+      <visual name="t3_carton_12"><pose>-0.2 0 0.864 0 0 0</pose><geometry><box><size>0.39 0.39 0.24</size></box></geometry><material><ambient>0.697 0.561 0.3825 1</ambient><diffuse>0.82 0.66 0.45 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="t3_carton_12_tape"><pose>-0.2 0 0.9845 0 0 0</pose><geometry><box><size>0.06 0.392 0.003</size></box></geometry><material><ambient>0.62 0.48 0.3 1</ambient><diffuse>0.7 0.55 0.34 1</diffuse><specular>0.3 0.3 0.3 1</specular></material></visual>
+      <visual name="t3_carton_13"><pose>0.2 0 0.864 0 0 0</pose><geometry><box><size>0.39 0.39 0.24</size></box></geometry><material><ambient>0.6375 0.493 0.3145 1</ambient><diffuse>0.75 0.58 0.37 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="t3_carton_13_tape"><pose>0.2 0 0.9845 0 0 0</pose><geometry><box><size>0.06 0.392 0.003</size></box></geometry><material><ambient>0.62 0.48 0.3 1</ambient><diffuse>0.7 0.55 0.34 1</diffuse><specular>0.3 0.3 0.3 1</specular></material></visual>
+      <!-- ===== Stretch-wrap corner guards on tiers 1-2 ===== -->
+      <visual name="corner_guard_0"><pose>-0.597 -0.397 0.454 0 0 0</pose><geometry><box><size>0.012 0.012 0.58</size></box></geometry><material><ambient>0.2 0.2 0.22 1</ambient><diffuse>0.26 0.26 0.28 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="corner_guard_1"><pose>0.597 -0.397 0.454 0 0 0</pose><geometry><box><size>0.012 0.012 0.58</size></box></geometry><material><ambient>0.2 0.2 0.22 1</ambient><diffuse>0.26 0.26 0.28 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="corner_guard_2"><pose>-0.597 0.397 0.454 0 0 0</pose><geometry><box><size>0.012 0.012 0.58</size></box></geometry><material><ambient>0.2 0.2 0.22 1</ambient><diffuse>0.26 0.26 0.28 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      <visual name="corner_guard_3"><pose>0.597 0.397 0.454 0 0 0</pose><geometry><box><size>0.012 0.012 0.58</size></box></geometry><material><ambient>0.2 0.2 0.22 1</ambient><diffuse>0.26 0.26 0.28 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
     </link>
   </model>
 </sdf>
