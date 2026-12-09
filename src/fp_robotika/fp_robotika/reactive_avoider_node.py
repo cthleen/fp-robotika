@@ -286,6 +286,7 @@ class ReactiveAvoiderNode(Node):
         self.declare_parameter('recovery_clear_margin', 0.25)
         self.declare_parameter('lidar_min_hit_rank', 3)
         self.declare_parameter('scan_timeout_sec', 1.0)
+        self.declare_parameter('diagnostics_period_sec', 5.0)
         self.declare_parameter('control_rate_hz', 20.0)
 
         front_stop = max(0.20, float(self.get_parameter('front_stop_dist').value))
@@ -318,11 +319,15 @@ class ReactiveAvoiderNode(Node):
         mission_cmd_topic = str(self.get_parameter('mission_cmd_topic').value)
         cmd_vel_topic = str(self.get_parameter('cmd_vel_topic').value)
         control_rate_hz = float(self.get_parameter('control_rate_hz').value)
+        self.diagnostics_period_sec = max(
+            1.0, float(self.get_parameter('diagnostics_period_sec').value)
+        )
         self.control_dt = 1.0 / max(control_rate_hz, 1.0)
 
         self.controller = ReactiveSafetyController(self.cfg)
         self.latest_sectors: Optional[Dict[str, float]] = None
         self.last_scan_time = None
+        self.last_diag_time = self.get_clock().now()
         self.mission_twist = Twist()
         self.mission_twist_time = self.get_clock().now()
         self.current_state = 'WAIT_SCAN'
@@ -407,6 +412,28 @@ class ReactiveAvoiderNode(Node):
         self.cmd_pub.publish(cmd)
 
         self._publish_state(state, f'front={self.latest_sectors["front"]:.2f}m')
+        self._log_diagnostics(now, state, linear_x, angular_z)
+
+    def _log_diagnostics(
+        self,
+        now,
+        state: str,
+        linear_x: float,
+        angular_z: float,
+    ) -> None:
+        if self.latest_sectors is None:
+            return
+        elapsed = (now - self.last_diag_time).nanoseconds * 1e-9
+        if elapsed < self.diagnostics_period_sec:
+            return
+        self.last_diag_time = now
+        self.get_logger().info(
+            f'[diag] state={state} '
+            f'front={self.latest_sectors["front"]:.2f}m '
+            f'left={self.latest_sectors["left"]:.2f}m '
+            f'right={self.latest_sectors["right"]:.2f}m '
+            f'cmd=(v={linear_x:.2f}, w={angular_z:.2f})'
+        )
 
 
 def main(args=None) -> None:
