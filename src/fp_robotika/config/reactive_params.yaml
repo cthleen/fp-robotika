@@ -28,6 +28,7 @@ reactive_avoider_node:
     min_recovery_duration: 0.65
     recovery_clear_margin: 0.25
 
-    # LiDAR robustness & sensor watchdog
+    # LiDAR robustness, sensor watchdog & periodic telemetry
     lidar_min_hit_rank: 3
     scan_timeout_sec: 1.0
+    diagnostics_period_sec: 5.0
