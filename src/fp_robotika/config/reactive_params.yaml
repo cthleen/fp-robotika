@@ -1,6 +1,7 @@
 reactive_avoider_node:
   ros__parameters:
     use_sim_time: true
+    enabled: true
     scan_topic: /scan
     mission_cmd_topic: /mission_cmd_vel
     cmd_vel_topic: /cmd_vel

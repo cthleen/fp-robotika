@@ -6,8 +6,10 @@ import math
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from geometry_msgs.msg import Twist
+from rcl_interfaces.msg import SetParametersResult
 import rclpy
 from rclpy.node import Node
+from rclpy.parameter import Parameter
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
@@ -58,6 +60,23 @@ def _clamp_slew(current: float, target: float, max_rate: float, dt: float) -> fl
     if delta < -max_delta:
         return current - max_delta
     return target
+
+
+def _compute_avoid_linear(
+    nominal_linear: float,
+    front: float,
+    stop_dist: float,
+    ref_dist: float,
+    cfg: ReactiveConfig,
+) -> float:
+    """Scale forward speed safely during avoidance while respecting reverse recovery intent."""
+    if nominal_linear < 0.0:
+        return max(cfg.backup_speed, nominal_linear)
+    speed_scale = max(
+        0.15,
+        min(1.0, (front - stop_dist) / max(ref_dist - stop_dist, 0.05)),
+    )
+    return min(nominal_linear, cfg.cruise_speed) * speed_scale
 
 
 def compute_sector_distances(
@@ -128,12 +147,13 @@ def compute_reactive_command(
         turn_dir = 1.0 if left_space >= right_space else -1.0
         return ('EMERGENCY_RECOVERY', cfg.backup_speed, turn_dir * cfg.avoid_turn_speed)
 
+    if abs(nominal_linear) < 1e-3 and abs(nominal_angular) < 1e-3:
+        return ('HOLD_STOP', 0.0, 0.0)
+
     if front < cfg.front_slow_dist or min(front_left, front_right) < cfg.side_clearance_dist:
-        speed_scale = max(
-            0.15,
-            (front - cfg.front_stop_dist) / max(cfg.front_slow_dist - cfg.front_stop_dist, 0.05),
+        linear_x = _compute_avoid_linear(
+            nominal_linear, front, cfg.front_stop_dist, cfg.front_slow_dist, cfg
         )
-        linear_x = min(nominal_linear, cfg.cruise_speed) * speed_scale
         if left_space >= right_space:
             return ('AVOID_LEFT', linear_x, cfg.avoid_turn_speed)
         return ('AVOID_RIGHT', linear_x, -cfg.avoid_turn_speed)
@@ -161,9 +181,11 @@ class ReactiveSafetyController:
         self.filtered_angular = 0.0
 
     def reset_velocity(self) -> None:
-        """Immediately zero smoothed velocity outputs (e.g., on scan timeout)."""
+        """Immediately zero smoothed velocity outputs (e.g., on scan timeout or pause)."""
         self.filtered_linear = 0.0
         self.filtered_angular = 0.0
+        self.committed_turn_dir = 0.0
+        self.state_elapsed = 0.0
 
     def step(
         self,
@@ -183,6 +205,7 @@ class ReactiveSafetyController:
         left_space = min(front_left, left)
         right_space = min(front_right, right)
         side_clear_dist = cfg.side_clearance_dist + 0.15
+        is_stop_intent = abs(nominal_linear) < 1e-3 and abs(nominal_angular) < 1e-3
 
         next_state = self.state
         target_linear = nominal_linear
@@ -195,6 +218,12 @@ class ReactiveSafetyController:
             next_state = 'EMERGENCY_RECOVERY'
             target_linear = cfg.backup_speed
             target_angular = self.committed_turn_dir * cfg.avoid_turn_speed
+
+        elif is_stop_intent:
+            self.committed_turn_dir = 0.0
+            next_state = 'HOLD_STOP'
+            target_linear = 0.0
+            target_angular = 0.0
 
         elif self.state == 'EMERGENCY_RECOVERY' and (
             self.state_elapsed < cfg.min_recovery_duration
@@ -210,27 +239,18 @@ class ReactiveSafetyController:
             or min(front_left, front_right) < side_clear_dist
         ):
             next_state = self.state
-            speed_scale = max(
-                0.15,
-                min(
-                    1.0,
-                    (front - cfg.front_stop_dist)
-                    / max(cfg.front_clear_dist - cfg.front_stop_dist, 0.05),
-                ),
+            target_linear = _compute_avoid_linear(
+                nominal_linear, front, cfg.front_stop_dist, cfg.front_clear_dist, cfg
             )
-            target_linear = min(nominal_linear, cfg.cruise_speed) * speed_scale
             target_angular = self.committed_turn_dir * cfg.avoid_turn_speed
 
         elif front < cfg.front_slow_dist or min(front_left, front_right) < cfg.side_clearance_dist:
             self.committed_turn_dir = 1.0 if left_space >= right_space else -1.0
             self.state_elapsed = 0.0
             next_state = 'AVOID_LEFT' if self.committed_turn_dir > 0.0 else 'AVOID_RIGHT'
-            speed_scale = max(
-                0.15,
-                (front - cfg.front_stop_dist)
-                / max(cfg.front_slow_dist - cfg.front_stop_dist, 0.05),
+            target_linear = _compute_avoid_linear(
+                nominal_linear, front, cfg.front_stop_dist, cfg.front_slow_dist, cfg
             )
-            target_linear = min(nominal_linear, cfg.cruise_speed) * speed_scale
             target_angular = self.committed_turn_dir * cfg.avoid_turn_speed
 
         else:
@@ -265,6 +285,7 @@ class ReactiveAvoiderNode(Node):
     def __init__(self) -> None:
         super().__init__('reactive_avoider_node')
 
+        self.declare_parameter('enabled', True)
         self.declare_parameter('scan_topic', '/scan')
         self.declare_parameter('mission_cmd_topic', '/mission_cmd_vel')
         self.declare_parameter('cmd_vel_topic', '/cmd_vel')
@@ -289,32 +310,10 @@ class ReactiveAvoiderNode(Node):
         self.declare_parameter('diagnostics_period_sec', 5.0)
         self.declare_parameter('control_rate_hz', 20.0)
 
-        front_stop = max(0.20, float(self.get_parameter('front_stop_dist').value))
-        front_slow = max(front_stop + 0.15, float(self.get_parameter('front_slow_dist').value))
-        front_clear = max(front_slow + 0.10, float(self.get_parameter('front_clear_dist').value))
-        smoothing_alpha = min(1.0, max(0.05, float(self.get_parameter('smoothing_alpha').value)))
-
-        self.cfg = ReactiveConfig(
-            cruise_speed=float(self.get_parameter('cruise_speed').value),
-            avoid_turn_speed=float(self.get_parameter('avoid_turn_speed').value),
-            backup_speed=float(self.get_parameter('backup_speed').value),
-            front_stop_dist=front_stop,
-            front_slow_dist=front_slow,
-            front_clear_dist=front_clear,
-            side_clearance_dist=float(self.get_parameter('side_clearance_dist').value),
-            aisle_detect_dist=float(self.get_parameter('aisle_detect_dist').value),
-            wall_follow_gain=float(self.get_parameter('wall_follow_gain').value),
-            smoothing_alpha=smoothing_alpha,
-            max_linear_accel=float(self.get_parameter('max_linear_accel').value),
-            max_angular_accel=float(self.get_parameter('max_angular_accel').value),
-            min_avoid_duration=float(self.get_parameter('min_avoid_duration').value),
-            min_recovery_duration=float(self.get_parameter('min_recovery_duration').value),
-            recovery_clear_margin=float(self.get_parameter('recovery_clear_margin').value),
-            lidar_min_hit_rank=max(1, int(self.get_parameter('lidar_min_hit_rank').value)),
-            scan_timeout_sec=max(0.2, float(self.get_parameter('scan_timeout_sec').value)),
-        )
-
+        self.enabled = bool(self.get_parameter('enabled').value)
         self.use_mission_input = bool(self.get_parameter('use_mission_input').value)
+        self.cfg = self._build_config_from_params()
+
         scan_topic = str(self.get_parameter('scan_topic').value)
         mission_cmd_topic = str(self.get_parameter('mission_cmd_topic').value)
         cmd_vel_topic = str(self.get_parameter('cmd_vel_topic').value)
@@ -347,10 +346,65 @@ class ReactiveAvoiderNode(Node):
         self.cmd_pub = self.create_publisher(Twist, cmd_vel_topic, 10)
         self.state_pub = self.create_publisher(String, '/reactive_state', 10)
 
+        self.add_on_set_parameters_callback(self._on_parameters_set)
         self.timer = self.create_timer(self.control_dt, self._control_loop)
         self.get_logger().info(
             f'ReactiveAvoiderNode started (scan={scan_topic}, cmd_vel={cmd_vel_topic})'
         )
+
+    def _build_config_from_params(
+        self, overrides: Optional[Dict[str, object]] = None
+    ) -> ReactiveConfig:
+        vals = overrides or {}
+
+        def _get(name: str):
+            return vals[name] if name in vals else self.get_parameter(name).value
+
+        front_stop = max(0.20, float(_get('front_stop_dist')))
+        front_slow = max(front_stop + 0.15, float(_get('front_slow_dist')))
+        front_clear = max(front_slow + 0.10, float(_get('front_clear_dist')))
+        smoothing_alpha = min(1.0, max(0.05, float(_get('smoothing_alpha'))))
+
+        return ReactiveConfig(
+            cruise_speed=float(_get('cruise_speed')),
+            avoid_turn_speed=float(_get('avoid_turn_speed')),
+            backup_speed=float(_get('backup_speed')),
+            front_stop_dist=front_stop,
+            front_slow_dist=front_slow,
+            front_clear_dist=front_clear,
+            side_clearance_dist=float(_get('side_clearance_dist')),
+            aisle_detect_dist=float(_get('aisle_detect_dist')),
+            wall_follow_gain=float(_get('wall_follow_gain')),
+            smoothing_alpha=smoothing_alpha,
+            max_linear_accel=float(_get('max_linear_accel')),
+            max_angular_accel=float(_get('max_angular_accel')),
+            min_avoid_duration=float(_get('min_avoid_duration')),
+            min_recovery_duration=float(_get('min_recovery_duration')),
+            recovery_clear_margin=float(_get('recovery_clear_margin')),
+            lidar_min_hit_rank=max(1, int(_get('lidar_min_hit_rank'))),
+            scan_timeout_sec=max(0.2, float(_get('scan_timeout_sec'))),
+        )
+
+    def _on_parameters_set(self, params: List[Parameter]) -> SetParametersResult:
+        overrides = {param.name: param.value for param in params}
+        try:
+            new_cfg = self._build_config_from_params(overrides)
+            if 'enabled' in overrides:
+                self.enabled = bool(overrides['enabled'])
+                if not self.enabled:
+                    self.controller.reset_velocity()
+                    self.cmd_pub.publish(Twist())
+            if 'use_mission_input' in overrides:
+                self.use_mission_input = bool(overrides['use_mission_input'])
+            if 'diagnostics_period_sec' in overrides:
+                self.diagnostics_period_sec = max(1.0, float(overrides['diagnostics_period_sec']))
+            self.cfg = new_cfg
+            self.controller.cfg = new_cfg
+        except (TypeError, ValueError) as exc:
+            return SetParametersResult(successful=False, reason=str(exc))
+
+        self.get_logger().info(f'Updated runtime parameters: {sorted(overrides.keys())}')
+        return SetParametersResult(successful=True)
 
     def _on_scan(self, msg: LaserScan) -> None:
         self.latest_sectors = compute_sector_distances(
@@ -378,6 +432,10 @@ class ReactiveAvoiderNode(Node):
         self.state_pub.publish(state_msg)
 
     def _control_loop(self) -> None:
+        if not self.enabled:
+            self._publish_state('DISABLED')
+            return
+
         if self.latest_sectors is None or self.last_scan_time is None:
             self._publish_state('WAIT_SCAN')
             return
