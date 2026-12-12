@@ -7,14 +7,16 @@
     * footprint        ~0.70 m x 0.32 m        (Go2: 0.70 x 0.31 m incl. legs)
     * base_link height  0.225 m above floor     (Go2 CHAMP gait nominal_height: 0.225 m)
     * 2D LiDAR          on the base_link z-axis, z=+0.125  ->  scan plane at z ~ 0.35 m
+    * velocity caps     0.30 m/s, 0.50 rad/s    (Go2 CHAMP gait.yaml max_linear_velocity_x /
+                                                 max_angular_velocity_z)
     * mass              15 kg                   (Go2: ~15 kg)
 
   Gazebo topics (bridged to ROS 2 by config/gz_bridge.yaml):
     /cmd_vel   gz.msgs.Twist      in   DiffDrive command
-    /odom      gz.msgs.Odometry   out  frame odom -> base_link, 30 Hz
+    /odom      gz.msgs.Odometry   out  frame odom -> base_link, 50 Hz
     /tf        gz.msgs.Pose_V     out  odom -> base_link (DiffDrive)
     /scan      gz.msgs.LaserScan  out  frame base_link, 360 beams, 10 Hz
-    /imu       gz.msgs.IMU        out  frame base_link, 50 Hz
+    /imu       gz.msgs.IMU        out  frame base_link, 100 Hz
 
   Frames: the TF tree is just odom -> base_link. The LiDAR and IMU sit on the base_link z-axis
   and stamp frame_id base_link, so the scan is exact in 2D without a static transform. Gazebo's
@@ -157,16 +159,33 @@
             <max>12.0</max>
             <resolution>0.01</resolution>
           </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.01</stddev>
+          </noise>
         </lidar>
       </sensor>
 
       <!-- IMU at the base_link origin (Go2 imu_link also sits at the trunk origin) -->
       <sensor name="imu_sensor" type="imu">
         <always_on>1</always_on>
-        <update_rate>50</update_rate>
+        <update_rate>100</update_rate>
         <visualize>false</visualize>
         <topic>/imu</topic>
         <gz_frame_id>base_link</gz_frame_id>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0</mean><stddev>2e-4</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0</mean><stddev>2e-4</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0</mean><stddev>2e-4</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0</mean><stddev>1.7e-2</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0</mean><stddev>1.7e-2</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0</mean><stddev>1.7e-2</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
       </sensor>
     </link>
 
@@ -183,8 +202,11 @@
           <izz>0.004</izz>
         </inertia>
       </inertial>
+      <!-- Sphere collision: the contact point stays on the wheel mid-plane, so the real track
+           width equals wheel_separation and /odom yaw matches ground truth (a cylinder makes
+           contact at its inner rim and under-reports rotation by ~20 %). -->
       <collision name="col">
-        <geometry><cylinder><radius>0.10</radius><length>0.05</length></cylinder></geometry>
+        <geometry><sphere><radius>0.10</radius></sphere></geometry>
         <surface>
           <friction>
             <ode><mu>1.0</mu><mu2>1.0</mu2></ode>
@@ -221,8 +243,11 @@
           <izz>0.004</izz>
         </inertia>
       </inertial>
+      <!-- Sphere collision: the contact point stays on the wheel mid-plane, so the real track
+           width equals wheel_separation and /odom yaw matches ground truth (a cylinder makes
+           contact at its inner rim and under-reports rotation by ~20 %). -->
       <collision name="col">
-        <geometry><cylinder><radius>0.10</radius><length>0.05</length></cylinder></geometry>
+        <geometry><sphere><radius>0.10</radius></sphere></geometry>
         <surface>
           <friction>
             <ode><mu>1.0</mu><mu2>1.0</mu2></ode>
@@ -252,13 +277,21 @@
     <!-- ===================================================================== -->
     <!-- Plugins                                                                 -->
     <!-- ===================================================================== -->
-    <!-- Differential drive -->
+    <!-- Differential drive, capped to the Go2 CHAMP gait limits -->
     <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
       <left_joint>left_wheel_joint</left_joint>
       <right_joint>right_wheel_joint</right_joint>
       <wheel_separation>0.27</wheel_separation>
       <wheel_radius>0.10</wheel_radius>
-      <odom_publish_frequency>30</odom_publish_frequency>
+      <max_linear_velocity>0.30</max_linear_velocity>
+      <min_linear_velocity>-0.30</min_linear_velocity>
+      <max_angular_velocity>0.50</max_angular_velocity>
+      <min_angular_velocity>-0.50</min_angular_velocity>
+      <max_linear_acceleration>1.0</max_linear_acceleration>
+      <min_linear_acceleration>-1.0</min_linear_acceleration>
+      <max_angular_acceleration>2.0</max_angular_acceleration>
+      <min_angular_acceleration>-2.0</min_angular_acceleration>
+      <odom_publish_frequency>50</odom_publish_frequency>
       <topic>/cmd_vel</topic>
       <odom_topic>/odom</odom_topic>
       <tf_topic>/tf</tf_topic>

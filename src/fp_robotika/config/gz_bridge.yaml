@@ -4,10 +4,10 @@
 # Team topic contract (00_overview_workflow.md):
 #   /clock    rosgraph_msgs/msg/Clock       GZ -> ROS   world clock, needed by use_sim_time:=true
 #   /scan     sensor_msgs/msg/LaserScan     GZ -> ROS   frame_id base_link, 360 beams, 0.12-12 m, 10 Hz
-#   /odom     nav_msgs/msg/Odometry         GZ -> ROS   odom -> base_link, 30 Hz
-#   /imu      sensor_msgs/msg/Imu           GZ -> ROS   frame_id base_link, 50 Hz
-#   /tf       tf2_msgs/msg/TFMessage        GZ -> ROS   odom -> base_link (DiffDrive), 30 Hz
-#   /cmd_vel  geometry_msgs/msg/Twist       ROS -> GZ   DiffDrive velocity command
+#   /odom     nav_msgs/msg/Odometry         GZ -> ROS   odom -> base_link, 50 Hz
+#   /imu      sensor_msgs/msg/Imu           GZ -> ROS   frame_id base_link, 100 Hz
+#   /tf       tf2_msgs/msg/TFMessage        GZ -> ROS   odom -> base_link (DiffDrive), 50 Hz
+#   /cmd_vel  geometry_msgs/msg/Twist       ROS -> GZ   DiffDrive, capped at 0.30 m/s and 0.50 rad/s
 #
 # robot_mode:=go2 uses config/gz_bridge_go2.yaml instead: the unitree_go2_sim launch already
 # bridges /clock itself, and a second /clock publisher would duplicate every clock tick.
