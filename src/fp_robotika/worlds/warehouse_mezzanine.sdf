@@ -76,6 +76,12 @@
     <include>
       <uri>model://warehouse_arch_shell</uri>
     </include>
+    <include>
+      <uri>model://warehouse_arch_mezzanine</uri>
+    </include>
+    <include>
+      <uri>model://warehouse_mezzanine_stairs</uri>
+    </include>
     <light type="spot" name="high_bay_0_0_light">
       <pose>-8.5 -5.6 6.118 0 0 0</pose>
       <cast_shadows>false</cast_shadows>
