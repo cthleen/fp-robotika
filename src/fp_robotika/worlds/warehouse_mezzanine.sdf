@@ -199,5 +199,83 @@
     <include>
       <uri>model://warehouse_arch_finishes</uri>
     </include>
+    <include>
+      <uri>model://warehouse_rack</uri>
+      <name>high_rack_1</name>
+      <pose>-9.7 8.25 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_rack</uri>
+      <name>high_rack_2</name>
+      <pose>-5.3 8.25 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_rack</uri>
+      <name>high_rack_3</name>
+      <pose>-0.9 8.25 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_rack</uri>
+      <name>high_rack_4</name>
+      <pose>3.5 8.25 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_rack</uri>
+      <name>high_rack_5</name>
+      <pose>7.9 8.25 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_arch_low_storage</uri>
+      <name>low_rack_1</name>
+      <pose>2.1 1.85 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_arch_low_storage</uri>
+      <name>low_rack_2</name>
+      <pose>5.9 1.85 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_arch_low_storage</uri>
+      <name>upper_rack_1</name>
+      <pose>2.1 1.98 2.4 0 0 3.14159265</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_arch_low_storage</uri>
+      <name>upper_rack_2</name>
+      <pose>5.9 1.98 2.4 0 0 3.14159265</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_arch_loaded_pallet_1</uri>
+      <name>loaded_pallet_1</name>
+      <pose>-8.8 0.75 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_arch_loaded_pallet_2</uri>
+      <name>loaded_pallet_2</name>
+      <pose>-6.6 0.75 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_arch_loaded_pallet_3</uri>
+      <name>loaded_pallet_3</name>
+      <pose>-4.4 0.75 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_arch_loaded_pallet_4</uri>
+      <name>loaded_pallet_4</name>
+      <pose>3.1 6.15 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_arch_loaded_pallet_5</uri>
+      <name>loaded_pallet_5</name>
+      <pose>5.1 6.15 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_arch_inspection_equipment</uri>
+    </include>
+    <include>
+      <uri>model://warehouse_arch_pump_skid</uri>
+      <name>pump_skid</name>
+      <pose>10.35 4.4 0 0 0 0</pose>
+    </include>
   </world>
 </sdf>
