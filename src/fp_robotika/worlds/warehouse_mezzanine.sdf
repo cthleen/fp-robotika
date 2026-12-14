@@ -282,5 +282,20 @@
       <name>pump_skid</name>
       <pose>10.35 4.4 0 0 0 0</pose>
     </include>
+    <include>
+      <uri>model://warehouse_barrier</uri>
+      <name>aisle_safety_barrier</name>
+      <pose>-3.0 -2.85 0 0 0 0.45</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_obstacles</uri>
+      <name>aisle_pallet_crate</name>
+      <pose>2.2 -3.70 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://warehouse_drum_cluster</uri>
+      <name>aisle_drum_cluster</name>
+      <pose>5.8 -4.05 0 0 0 0</pose>
+    </include>
   </world>
 </sdf>
