@@ -19,20 +19,20 @@ from std_msgs.msg import String
 class ReactiveConfig:
     """Configuration thresholds for reactive obstacle avoidance."""
 
-    cruise_speed: float = 0.45
-    avoid_turn_speed: float = 0.65
+    cruise_speed: float = 0.30
+    avoid_turn_speed: float = 0.50
     backup_speed: float = -0.18
-    front_stop_dist: float = 0.55
-    front_slow_dist: float = 1.25
-    front_clear_dist: float = 1.55
-    side_clearance_dist: float = 0.75
-    aisle_detect_dist: float = 1.65
+    front_stop_dist: float = 0.60
+    front_slow_dist: float = 1.30
+    front_clear_dist: float = 1.60
+    side_clearance_dist: float = 0.55
+    aisle_detect_dist: float = 1.70
     wall_follow_gain: float = 0.45
     smoothing_alpha: float = 0.35
-    max_linear_accel: float = 0.80
-    max_angular_accel: float = 1.60
-    min_avoid_duration: float = 0.80
-    min_recovery_duration: float = 0.60
+    max_linear_accel: float = 0.75
+    max_angular_accel: float = 1.50
+    min_avoid_duration: float = 0.85
+    min_recovery_duration: float = 0.65
     recovery_clear_margin: float = 0.25
     lidar_min_hit_rank: int = 3
     scan_timeout_sec: float = 1.0
@@ -290,20 +290,20 @@ class ReactiveAvoiderNode(Node):
         self.declare_parameter('mission_cmd_topic', '/mission_cmd_vel')
         self.declare_parameter('cmd_vel_topic', '/cmd_vel')
         self.declare_parameter('use_mission_input', True)
-        self.declare_parameter('cruise_speed', 0.45)
-        self.declare_parameter('avoid_turn_speed', 0.65)
+        self.declare_parameter('cruise_speed', 0.30)
+        self.declare_parameter('avoid_turn_speed', 0.50)
         self.declare_parameter('backup_speed', -0.18)
-        self.declare_parameter('front_stop_dist', 0.55)
-        self.declare_parameter('front_slow_dist', 1.25)
-        self.declare_parameter('front_clear_dist', 1.55)
-        self.declare_parameter('side_clearance_dist', 0.75)
-        self.declare_parameter('aisle_detect_dist', 1.65)
+        self.declare_parameter('front_stop_dist', 0.60)
+        self.declare_parameter('front_slow_dist', 1.30)
+        self.declare_parameter('front_clear_dist', 1.60)
+        self.declare_parameter('side_clearance_dist', 0.55)
+        self.declare_parameter('aisle_detect_dist', 1.70)
         self.declare_parameter('wall_follow_gain', 0.45)
         self.declare_parameter('smoothing_alpha', 0.35)
-        self.declare_parameter('max_linear_accel', 0.80)
-        self.declare_parameter('max_angular_accel', 1.60)
-        self.declare_parameter('min_avoid_duration', 0.80)
-        self.declare_parameter('min_recovery_duration', 0.60)
+        self.declare_parameter('max_linear_accel', 0.75)
+        self.declare_parameter('max_angular_accel', 1.50)
+        self.declare_parameter('min_avoid_duration', 0.85)
+        self.declare_parameter('min_recovery_duration', 0.65)
         self.declare_parameter('recovery_clear_margin', 0.25)
         self.declare_parameter('lidar_min_hit_rank', 3)
         self.declare_parameter('scan_timeout_sec', 1.0)
