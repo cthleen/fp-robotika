@@ -9,8 +9,15 @@
 #   /tf       tf2_msgs/msg/TFMessage        GZ -> ROS   odom -> base_link (DiffDrive), 50 Hz
 #   /cmd_vel  geometry_msgs/msg/Twist       ROS -> GZ   DiffDrive, capped at 0.30 m/s and 0.50 rad/s
 #
-# robot_mode:=go2 uses config/gz_bridge_go2.yaml instead: the unitree_go2_sim launch already
-# bridges /clock itself, and a second /clock publisher would duplicate every clock tick.
+# Notes for robot_mode:=go2 (unitree_go2_sim/launch/unitree_go2_launch.py, for Dev 6 launch):
+#   - unitree_go2_sim already bridges /clock, /odom/ground_truth, /imu/data, and
+#     /unitree_lidar/points (PointCloud2); do NOT launch a second /clock bridge.
+#   - No 2D /scan (LaserScan) is published by unitree_go2_sim: add pointcloud_to_laserscan
+#     (/unitree_lidar/points -> /scan) so reactive_avoider_node and slam_toolbox receive /scan.
+#   - IMU is published on /imu/data (remap to /imu if needed by diagnostics).
+#   - unitree_go2_launch.py spawns a static map -> odom TF that conflicts with slam_toolbox,
+#     and delays joint_group_effort_controller by 30s sim-time (requires apt package
+#     ros-jazzy-joint-trajectory-controller, missing from upstream package.xml).
 #
 # lazy: false keeps each bridge publishing even before a ROS subscriber appears, so
 # `ros2 topic hz` and late-starting nodes (slam_toolbox, RViz) see data straight away.
