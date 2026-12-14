@@ -1,4 +1,5 @@
 # unitree_go2_ros2 pinned to verified Jazzy + Gazebo Harmonic commit on `main`.
+# Optional Go2 import. The default B2-W backend is built from src/fp_robotika_b2w.
 repositories:
   unitree_go2_ros2:
     type: git

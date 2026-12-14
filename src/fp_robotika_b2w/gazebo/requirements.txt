@@ -1,0 +1,4 @@
+numpy>=1.26,<3
+onnxruntime==1.32.0
+PyYAML>=6,<7
+usd-core==26.11

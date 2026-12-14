@@ -66,7 +66,7 @@ def test_warehouse_bringup_launch_declares_all_arguments():
     }
     assert required_args.issubset(args.keys())
     context = LaunchContext()
-    assert args['robot_mode'].default_value[0].perform(context) == 'go2'
+    assert args['robot_mode'].default_value[0].perform(context) == 'b2w'
     assert args['enable_nav2'].default_value[0].perform(context) == 'false'
     assert args['b2w_mezzanine'].default_value[0].perform(context) == 'off'
 

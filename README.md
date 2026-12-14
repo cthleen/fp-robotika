@@ -1,13 +1,13 @@
 # FP Robotika — Autonomous Warehouse Reactive Navigation & SLAM (ROS 2 Jazzy + Gazebo Harmonic)
 
-Simulasi robot quadruped **Unitree Go2** (CHAMP) dan **Unitree B2-W** (ONNX) untuk navigasi otonom, **reactive obstacle avoidance**, dan **live SLAM mapping** di lingkungan gudang kustom bertingkat (*warehouse mezzanine*) menggunakan **ROS 2 Jazzy** dan **Gazebo Harmonic**.
+Simulasi robot quadruped **Unitree B2-W** (ONNX) dan **Unitree Go2** (CHAMP) untuk navigasi otonom, **reactive obstacle avoidance**, dan **live SLAM mapping** di lingkungan gudang kustom bertingkat (*warehouse mezzanine*) menggunakan **ROS 2 Jazzy** dan **Gazebo Harmonic**.
 
 ---
 
 ## Fitur Utama
 
 - **Custom Warehouse Mezzanine World (`warehouse_mezzanine.sdf`)**: Lingkungan gudang industri dengan marka lantai, rak palet bertingkat, struktur mezzanine lantai 2 beserta tangga dan guardrail, serta 3 rintangan lorong selatan (`aisle_safety_barrier`, `aisle_pallet_crate`, `aisle_drum_cluster`).
-- **One-Command Bring-up (`warehouse_bringup.launch.py`)**: Menjalankan Gazebo Harmonic dengan Unitree Go2 (CHAMP), Unitree B2-W (ONNX), atau scout `fallback`. Satu perintah menjalankan reactive controller, patroli, SLAM Toolbox, RViz2, dan Nav2 opsional.
+- **One-Command Bring-up (`warehouse_bringup.launch.py`)**: Menjalankan Gazebo Harmonic dengan Unitree B2-W (ONNX) secara default, serta opsi Unitree Go2 (CHAMP) dan scout `fallback`. Satu perintah menjalankan reactive controller, patroli, SLAM Toolbox, RViz2, dan Nav2 opsional.
 - **Custom Python Nodes**:
   - `reactive_avoider_node`: Finite State Machine penghindar rintangan berbasis 5 sektor LiDAR 2D (`/scan`) dengan mode `CRUISE`, `FOLLOW_AISLE`, `AVOID_LEFT`, `AVOID_RIGHT`, `HOLD_STOP`, dan `EMERGENCY_RECOVERY`, lengkap dengan hysteresis anti-osilasi dan slew-rate limiting.
   - `warehouse_mission_node`: Koordinator patroli antar zona gudang dengan deteksi macet (*stuck recovery*), status telemetri (`/mission_status`), dan visualisasi marker RViz2 (`/mission_markers`).
@@ -54,9 +54,10 @@ flowchart LR
 
 ```text
 fp-robotika/
-├── dependencies.repos                      # Dependensi eksternal Unitree Go2 (pinned commit)
+├── dependencies-go2.repos                      # Dependensi eksternal Unitree Go2 (pinned commit)
 ├── README.md
 └── src/
+    ├── fp_robotika_b2w/                     # Model, policy ONNX, dan controller Gazebo
     └── fp_robotika/
         ├── config/                         # Parameter bridge, reactive, patrol, SLAM & Nav2
         ├── fp_robotika/                    # Node Python ROS 2
@@ -87,13 +88,14 @@ fp-robotika/
 - **ROS 2**: ROS 2 Jazzy Jalisco
 - **Simulator**: Gazebo Harmonic (`ros-jazzy-ros-gz`)
 
-Instal paket sistem yang dibutuhkan (terverifikasi pada mesin bersih Ubuntu 24.04 + ROS 2 Jazzy):
+Instal paket sistem berikut pada Ubuntu 24.04 dengan ROS 2 Jazzy:
 
 ```bash
 sudo apt update
 sudo apt install -y \
   python3-vcstool \
   python3-colcon-common-extensions \
+  python3-numpy \
   python3-yaml \
   ros-jazzy-ros-gz \
   ros-jazzy-ros-gz-sim \
@@ -106,12 +108,54 @@ sudo apt install -y \
   ros-jazzy-navigation2 \
   ros-jazzy-nav2-bringup \
   ros-jazzy-nav2-map-server \
+  ros-jazzy-nav2-amcl \
   ros-jazzy-rviz2
 ```
 
 ---
 
-## Instalasi & Build (Mesin Bersih)
+## Instalasi & Build B2-W (Mesin Bersih)
+
+Paket `src/fp_robotika_b2w` menyertakan model B2-W/Piper, `policy.onnx`,
+konfigurasi policy, serta sumber controller Gazebo dari workspace model proyek.
+`colcon build` mengompilasi controller dan memasang ONNX Runtime serta OpenUSD
+ke virtual environment paket. Koneksi internet diperlukan saat mengunduh
+dependensi Python pada build pertama.
+
+Clone repo ini, lalu jalankan langkah berikut dari root repo.
+
+1. Siapkan CMake, compiler C++, Python 3 venv, dan paket pengembangan
+   Gazebo Harmonic dari ROS Jazzy.
+
+   ```bash
+   sudo apt install build-essential cmake python3-venv ros-jazzy-gz-sim-vendor
+   ```
+
+2. Dari root repo ini, instal dependensi ROS dan build paket.
+
+   ```bash
+   source /opt/ros/jazzy/setup.bash
+   rosdep update
+   rosdep install --from-paths src --ignore-src -r -y
+   colcon build --packages-up-to fp_robotika --symlink-install
+   source install/setup.bash
+   ```
+
+3. Verifikasi clean build dan startup pemetaan B2-W tanpa GUI. Jika Nav2
+   berasal dari overlay, aktifkan overlay sebelum menjalankan QA.
+
+   ```bash
+   bash src/fp_robotika/scripts/verify_clean_build.sh --skip-rosdep
+   ```
+
+   Pemeriksaan startup menunggu okupansi `/map_ground`. Untuk memverifikasi
+   pendakian dan lokalisasi AMCL, jalankan misi pada bagian **Pemetaan dan
+   lokalisasi mezzanine**.
+
+Script QA memakai direktori sementara untuk build, install, dan log. Jika
+verifikasi gagal, script menampilkan lokasi log untuk diagnosis.
+
+## Instalasi Go2 Opsional (Mesin Bersih)
 
 1. Clone repositori ini:
    ```bash
@@ -119,9 +163,9 @@ sudo apt install -y \
    cd fp-robotika
    ```
 
-2. Import paket base robot Unitree Go2 (`khaledgabr77/unitree_go2_ros2`, commit ter-pin di `dependencies.repos`):
+2. Import paket base robot Unitree Go2 (`khaledgabr77/unitree_go2_ros2`, commit ter-pin di `dependencies-go2.repos`):
    ```bash
-   vcs import src < dependencies.repos
+   vcs import src < dependencies-go2.repos
    ```
 
 3. Instal dependensi ROS 2 dan build workspace:
@@ -135,45 +179,30 @@ sudo apt install -y \
 
 4. Jalankan verifikasi clean build, unit test, dan linter otomatis:
    ```bash
-   bash src/fp_robotika/scripts/verify_clean_build.sh
+   bash src/fp_robotika/scripts/verify_clean_build.sh --go2
    # Atau jika seluruh paket apt sudah terpasang (tanpa sudo):
-   bash src/fp_robotika/scripts/verify_clean_build.sh --skip-rosdep
+   bash src/fp_robotika/scripts/verify_clean_build.sh --go2 --skip-rosdep
    ```
+
 
 ---
 
 ## Cara Menjalankan (Bring-up Satu Perintah)
 
-### 1. Mode Utama — Unitree Go2 (CHAMP) + Reactive Patrol + SLAM
-```bash
-source /opt/ros/jazzy/setup.bash
-source install/setup.bash
-ros2 launch fp_robotika warehouse_bringup.launch.py
-```
-> **Catatan startup Go2:** `unitree_go2_launch.py` mengaktifkan `joint_group_effort_controller` pada detik ke-30; `warehouse_bringup.launch.py` otomatis menahan start `reactive_avoider_node` dan `warehouse_mission_node` selama `35.0` detik (`startup_delay_sec`) hingga Go2 berdiri stabil dan `pointcloud_to_laserscan` menerbitkan `/scan`.
+### 1. Mode Utama — Unitree B2-W dengan Policy ONNX
 
-### 2. Mode Ringan / Self-Contained (Fallback Robot tanpa CHAMP)
-Berguna untuk pengujian cepat custom world, reactive avoidance, 1 lap penuh patroli, dan rekaman peta SLAM:
-```bash
-ros2 launch fp_robotika warehouse_bringup.launch.py robot_mode:=fallback
-```
-
-### 3. Unitree B2-W dengan Policy ONNX
-
-Mode B2-W memakai model, policy, dan controller Gazebo dari workspace `../fp`.
-Jika controller atau virtual environment belum tersedia, jalankan
-`./gazebo/run.sh --setup` di workspace B2-W terlebih dahulu.
-
-Dari root repo ini setelah build, jalankan perintah berikut.
+Dari root repo ini, build paket lalu jalankan simulasi dengan model yang
+terpasang.
 
 ```zsh
 source /opt/ros/jazzy/setup.zsh
-colcon build --symlink-install --packages-select fp_robotika
+colcon build --symlink-install --packages-up-to fp_robotika
 source install/setup.zsh
-ros2 launch fp_robotika warehouse_bringup.launch.py robot_mode:=b2w
+ros2 launch fp_robotika warehouse_bringup.launch.py
 ```
 
-Gunakan `b2w_workspace:=/path/to/fp` jika model berada di lokasi lain.
+Gunakan `b2w_workspace:=/path/to/fp` jika ingin memakai workspace B2-W eksternal
+yang sudah disiapkan.
 `b2w_gui:=false` menjalankan Gazebo tanpa jendela. Sensor LiDAR tetap memakai rendering,
 dan `rviz:=false` menonaktifkan jendela RViz. LiDAR Gazebo menerbitkan `/scan`
 untuk reactive avoidance dan SLAM. Kecepatan jelajah di lintasan lurus mencapai
@@ -220,6 +249,20 @@ yang sama. Periksa ketersediaan Map Server dengan `ros2 pkg prefix nav2_map_serv
 `ros2 topic echo /b2w/mezzanine_state` untuk memantau fase survei dan
 `b2w_maps_dir:=/path/to/maps` untuk memilih folder peta yang sama di kedua mode.
 
+### 2. Unitree Go2 Opsional (CHAMP) + Reactive Patrol + SLAM
+```bash
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+ros2 launch fp_robotika warehouse_bringup.launch.py robot_mode:=go2
+```
+> **Catatan startup Go2:** `unitree_go2_launch.py` mengaktifkan `joint_group_effort_controller` pada detik ke-30; `warehouse_bringup.launch.py` otomatis menahan start `reactive_avoider_node` dan `warehouse_mission_node` selama `35.0` detik (`startup_delay_sec`) hingga Go2 berdiri stabil dan `pointcloud_to_laserscan` menerbitkan `/scan`.
+
+### 3. Mode Ringan / Self-Contained (Fallback Robot tanpa CHAMP)
+Berguna untuk pengujian cepat custom world, reactive avoidance, 1 lap penuh patroli, dan rekaman peta SLAM:
+```bash
+ros2 launch fp_robotika warehouse_bringup.launch.py robot_mode:=fallback
+```
+
 ### 4. Mode Opsional Nav2
 - **Online SLAM + Nav2** (matikan reactive agar `/cmd_vel` dikendalikan penuh oleh Nav2):
   ```bash
@@ -234,8 +277,8 @@ yang sama. Periksa ketersediaan Map Server dengan `ros2 pkg prefix nav2_map_serv
 
 | Argument | Default | Keterangan |
 | :--- | :--- | :--- |
-| `robot_mode` | `go2` | `go2` (Unitree Go2 CHAMP), `b2w` (Unitree B2-W ONNX), atau `fallback` (built-in scout SDF) |
-| `b2w_workspace` | `B2W_WORKSPACE` atau `../fp` | Lokasi model, policy, dan controller Gazebo untuk mode B2-W |
+| `robot_mode` | `b2w` | `go2` (Unitree Go2 CHAMP), `b2w` (Unitree B2-W ONNX), atau `fallback` (built-in scout SDF) |
+| `b2w_workspace` | Model dari paket `fp_robotika_b2w` | Lokasi workspace eksternal opsional. Dapat diatur lewat `B2W_WORKSPACE` |
 | `b2w_gui` | `true` | Membuka jendela Gazebo dalam mode B2-W |
 | `b2w_climb_stairs` | `true` | Mengakhiri misi B2-W di mezzanine jika tangga tersedia dan Nav2 tidak aktif |
 | `b2w_mezzanine` | `off` | `map` membuat peta kedua lantai. `localize` memakai peta mezzanine tersimpan untuk AMCL |
@@ -278,10 +321,11 @@ ament_flake8 src/fp_robotika
 ament_pep257 src/fp_robotika
 ```
 
-Cakupan test (`18` test cases):
+Cakupan test (`22` test cases):
 - `test_reactive_logic.py`: deteksi sektor LiDAR (termasuk `NaN`/`inf` dan filter `min_hit_rank`), `CRUISE`, `HOLD_STOP`, `AVOID_LEFT`, `AVOID_RIGHT`, `FOLLOW_AISLE`, `EMERGENCY_RECOVERY`, serta hysteresis & slew-rate limit `ReactiveSafetyController`.
 - `test_assets_and_mission.py`: fungsi matematika misi (`yaw_from_quaternion`, `normalize_angle`, `compute_approach_speed_scale`, `recovery_turn_direction`), validasi XML seluruh `.sdf` & `model.config`, serta validasi sintaks & kontrak seluruh `config/*.yaml`.
-- `test_launch_validation.py`: validasi deklarasi launch arguments pada `warehouse_bringup.launch.py` & `slam.launch.py`, default `robot_mode='go2'`, serta guard error jika `enable_nav2:=true enable_slam:=false` tanpa file peta.
+- `test_launch_validation.py`: validasi deklarasi launch arguments pada `warehouse_bringup.launch.py` & `slam.launch.py`, default `robot_mode='b2w'`, serta guard error jika `enable_nav2:=true enable_slam:=false` tanpa file peta.
+- `test_b2w_deck.py`: handoff setelah mapper siap, rute survei, berhenti di dek, serta pemeriksaan batas dek.
 
 ---
 

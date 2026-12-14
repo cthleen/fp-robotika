@@ -53,7 +53,11 @@ def _has_warehouse_stairs(world):
 def _b2w_actions(
     context, world, spawn_x, spawn_y, use_sim_time, static_map_tf, climb_stairs, mezzanine_mode,
 ):
-    workspace = Path(LaunchConfiguration('b2w_workspace').perform(context)).expanduser().resolve()
+    override = LaunchConfiguration('b2w_workspace').perform(context)
+    if override:
+        workspace = Path(override).expanduser().resolve()
+    else:
+        workspace = Path(get_package_share_directory('fp_robotika_b2w'))
     python = workspace / '.gazebo-venv/bin/python'
     required = [
         python, workspace / '.gazebo-build/libb2w_gazebo.so', workspace / 'gazebo/run_policy.py',
@@ -63,7 +67,8 @@ def _b2w_actions(
     if missing:
         raise RuntimeError(
             'Missing B2-W files: ' + ', '.join(missing) +
-            '. Set b2w_workspace to the model workspace and run ./gazebo/run.sh --setup there.'
+            '. Build the bundled fp_robotika_b2w package, or prepare the external workspace '
+            'selected by b2w_workspace.'
         )
     gui = _as_bool(LaunchConfiguration('b2w_gui').perform(context))
     command = [
@@ -284,7 +289,7 @@ def _build_runtime_actions(context, *args, **kwargs):
             raise RuntimeError(
                 "Package 'unitree_go2_sim' was not found. "
                 'Import external dependencies first with: '
-                'vcs import src < dependencies.repos && colcon build --symlink-install, '
+                'vcs import src < dependencies-go2.repos && colcon build --symlink-install, '
                 'or launch with robot_mode:=fallback for the built-in Gazebo scout robot.'
             ) from exc
 
@@ -505,7 +510,7 @@ def generate_launch_description() -> LaunchDescription:
     return LaunchDescription([
         DeclareLaunchArgument(
             'robot_mode',
-            default_value='go2',
+            default_value='b2w',
             description=(
                 'Robot backend: "go2" (unitree_go2_ros2 CHAMP), '
                 '"b2w" (Unitree B2-W ONNX) or "fallback" (built-in scout)'
@@ -513,8 +518,8 @@ def generate_launch_description() -> LaunchDescription:
         ),
         DeclareLaunchArgument(
             'b2w_workspace',
-            default_value=EnvironmentVariable('B2W_WORKSPACE', default_value='../fp'),
-            description='Path to the B2-W Gazebo model and policy workspace',
+            default_value=EnvironmentVariable('B2W_WORKSPACE', default_value=''),
+            description='Optional external B2-W workspace. Defaults to the installed model.',
         ),
         DeclareLaunchArgument(
             'b2w_gui',
