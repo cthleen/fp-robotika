@@ -11,7 +11,7 @@ from rclpy.duration import Duration
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
-from std_msgs.msg import String
+from std_msgs.msg import Bool, String
 from visualization_msgs.msg import Marker, MarkerArray
 
 AVOIDING_STATES = frozenset({'AVOID_LEFT', 'AVOID_RIGHT', 'EMERGENCY_RECOVERY'})
@@ -107,6 +107,7 @@ class WarehouseMissionNode(Node):
             'recovery_angular_speed', 0.50
         ).value
         self.loop_patrol = self.declare_parameter('loop_patrol', True).value
+        stop_at = self.declare_parameter('stop_at_waypoint', '').value
         flat_coords = self.declare_parameter('waypoints_flat', DEFAULT_WAYPOINTS_FLAT).value
         raw_names = self.declare_parameter('waypoint_names', DEFAULT_WAYPOINT_NAMES).value
 
@@ -121,6 +122,16 @@ class WarehouseMissionNode(Node):
             raw_names[i] if i < len(raw_names) else f'WP{i}'
             for i in range(len(self.waypoints))
         ]
+        if stop_at:
+            if stop_at not in self.waypoint_names:
+                raise ValueError(f'Unknown stop_at_waypoint: {stop_at}')
+            end = self.waypoint_names.index(stop_at) + 1
+            self.waypoints = self.waypoints[:end]
+            self.waypoint_names = self.waypoint_names[:end]
+            self.loop_patrol = False
+        self.terminal_waypoint_pub = (
+            self.create_publisher(Bool, '~/terminal_waypoint_reached', 10) if stop_at else None
+        )
 
         self.current_wp_idx = 0
         self.lap_count = 0
@@ -209,6 +220,8 @@ class WarehouseMissionNode(Node):
             self.current_wp_idx = 0
         else:
             self.mission_completed = True
+            if self.terminal_waypoint_pub is not None:
+                self.terminal_waypoint_pub.publish(Bool(data=reached))
             if len(self.visited_waypoints) == len(self.waypoints):
                 self.lap_count += 1
             self.get_logger().info(f'Patrol ended with {self.skipped_waypoints} skips')

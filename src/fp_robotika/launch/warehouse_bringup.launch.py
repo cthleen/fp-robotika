@@ -2,6 +2,8 @@
 
 import importlib.util
 import os
+from pathlib import Path
+from xml.etree import ElementTree
 
 from ament_index_python.packages import (
     get_package_share_directory,
@@ -10,22 +12,79 @@ from ament_index_python.packages import (
 from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
+    ExecuteProcess,
     GroupAction,
     IncludeLaunchDescription,
     LogInfo,
     OpaqueFunction,
+    RegisterEventHandler,
     SetEnvironmentVariable,
     SetLaunchConfiguration,
+    Shutdown,
     TimerAction,
 )
 from launch.conditions import IfCondition
+from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import EnvironmentVariable, LaunchConfiguration
 from launch_ros.actions import Node
 
 
 def _as_bool(value: str) -> bool:
     return value.strip().lower() in {'1', 'true', 'yes', 'on'}
+
+
+def _on_b2w_exit(_event, context):
+    if not context.is_shutdown:
+        return [Shutdown(reason='B2-W simulator exited')]
+    return []
+
+
+def _has_warehouse_stairs(world):
+    models = {
+        include.findtext('uri')
+        for include in ElementTree.parse(world).findall('world/include')
+        if include.find('pose') is None
+    }
+    return {'model://warehouse_mezzanine_stairs', 'model://warehouse_arch_mezzanine'} <= models
+
+
+def _b2w_actions(context, world, spawn_x, spawn_y, use_sim_time, static_map_tf, climb_stairs):
+    workspace = Path(LaunchConfiguration('b2w_workspace').perform(context)).expanduser().resolve()
+    python = workspace / '.gazebo-venv/bin/python'
+    required = [
+        python, workspace / '.gazebo-build/libb2w_gazebo.so', workspace / 'gazebo/run_policy.py',
+        workspace / 'env.yaml', workspace / 'policy.onnx', workspace / 'robot/b2w/b2w_piper.usda',
+    ]
+    missing = [str(path) for path in required if not path.is_file()]
+    if missing:
+        raise RuntimeError(
+            'Missing B2-W files: ' + ', '.join(missing) +
+            '. Set b2w_workspace to the model workspace and run ./gazebo/run.sh --setup there.'
+        )
+    gui = _as_bool(LaunchConfiguration('b2w_gui').perform(context))
+    command = [
+        str(python), '-u', '-m', 'fp_robotika.b2w_sim',
+        '--workspace', str(workspace), '--world', world,
+        '--spawn-x', spawn_x, '--spawn-y', spawn_y,
+        '--gui' if gui else '--no-gui',
+        '--sim-time' if use_sim_time else '--no-sim-time',
+    ]
+    if static_map_tf:
+        command.append('--static-map-tf')
+    if climb_stairs:
+        command.append('--climb-stairs')
+    python_path = [str(workspace / 'gazebo'), os.pathsep, os.environ.get('PYTHONPATH', '')]
+    simulator = ExecuteProcess(
+        cmd=command, additional_env={'PYTHONPATH': python_path}, output='screen',
+    )
+    return [
+        LogInfo(msg=f'[fp_robotika] Launching Unitree B2-W at ({spawn_x}, {spawn_y}) in {world}'),
+        RegisterEventHandler(OnProcessExit(
+            target_action=simulator, on_exit=_on_b2w_exit,
+        )),
+        simulator,
+    ]
 
 
 def _load_go2_launch_actions(
@@ -102,9 +161,9 @@ def _build_runtime_actions(context, *args, **kwargs):
     spawn_y = LaunchConfiguration('spawn_y').perform(context).strip() or '0.0'
     delay_raw = LaunchConfiguration('startup_delay_sec').perform(context).strip()
 
-    if robot_mode not in {'go2', 'fallback'}:
+    if robot_mode not in {'go2', 'b2w', 'fallback'}:
         raise RuntimeError(
-            f"Unsupported robot_mode '{robot_mode}'. Expected 'go2' or 'fallback'."
+            f"Unsupported robot_mode '{robot_mode}'. Expected 'go2', 'b2w' or 'fallback'."
         )
 
     if delay_raw:
@@ -116,10 +175,15 @@ def _build_runtime_actions(context, *args, **kwargs):
             ) from exc
     else:
         # Go2 joint_group_effort_controller spawner runs at 30 s; allow time to stand.
-        startup_delay = 35.0 if robot_mode == 'go2' else 4.0
+        startup_delay = {'go2': 35.0, 'b2w': 6.0, 'fallback': 4.0}[robot_mode]
 
     actions = []
 
+    climb_stairs = (
+        robot_mode == 'b2w' and enable_mission and not enable_nav2
+        and _as_bool(LaunchConfiguration('b2w_climb_stairs').perform(context))
+        and _has_warehouse_stairs(world_path)
+    )
     if robot_mode == 'go2':
         try:
             pkg_go2_sim = get_package_share_directory('unitree_go2_sim')
@@ -185,6 +249,11 @@ def _build_runtime_actions(context, *args, **kwargs):
                 output='screen',
             )
         )
+    elif robot_mode == 'b2w':
+        actions.extend(_b2w_actions(
+            context, world_path, spawn_x, spawn_y, use_sim_time, not (enable_slam or enable_nav2),
+            climb_stairs,
+        ))
     else:
         pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
         fallback_sdf = os.path.join(pkg_fp, 'urdf', 'warehouse_scout_fallback.sdf')
@@ -231,6 +300,9 @@ def _build_runtime_actions(context, *args, **kwargs):
     # Delayed startup for autonomy nodes so Gazebo & CHAMP controllers stabilize first.
     reactive_params = os.path.join(pkg_fp, 'config', 'reactive_params.yaml')
     mission_params = os.path.join(pkg_fp, 'config', 'mission_waypoints.yaml')
+    robot_params = (
+        [os.path.join(pkg_fp, 'config', 'b2w_patrol.yaml')] if robot_mode == 'b2w' else []
+    )
     delayed_nodes = []
     if enable_reactive:
         delayed_nodes.append(
@@ -238,17 +310,20 @@ def _build_runtime_actions(context, *args, **kwargs):
                 package='fp_robotika',
                 executable='reactive_avoider_node',
                 name='reactive_avoider_node',
-                parameters=[reactive_params, {'use_sim_time': use_sim_time}],
+                parameters=[reactive_params, *robot_params, {'use_sim_time': use_sim_time}],
                 output='screen',
             )
         )
     if enable_mission:
+        mission_overrides = {'use_sim_time': use_sim_time}
+        if climb_stairs:
+            mission_overrides['stop_at_waypoint'] = 'WP8: Stair Foot'
         delayed_nodes.append(
             Node(
                 package='fp_robotika',
                 executable='warehouse_mission_node',
                 name='warehouse_mission_node',
-                parameters=[mission_params, {'use_sim_time': use_sim_time}],
+                parameters=[mission_params, *robot_params, mission_overrides],
                 output='screen',
             )
         )
@@ -275,12 +350,28 @@ def _build_runtime_actions(context, *args, **kwargs):
                     )
                 )
             )
+        if not enable_slam and not os.path.isfile(map_yaml):
+            raise RuntimeError(
+                f"Nav2 map file not found: '{map_yaml}'. "
+                'Save a SLAM map first with `ros2 run nav2_map_server map_saver_cli '
+                '-f src/fp_robotika/maps/warehouse_map`, or pass enable_slam:=true.'
+            )
         try:
             pkg_nav2 = get_package_share_directory('nav2_bringup')
         except PackageNotFoundError as exc:
             raise RuntimeError(
                 "Package 'nav2_bringup' was not found. Install ros-jazzy-nav2-bringup."
             ) from exc
+
+        if robot_mode == 'b2w' and nav2_params_file == os.path.join(
+            pkg_fp, 'config', 'nav2_params.yaml',
+        ):
+            from nav2_common.launch import RewrittenYaml
+            nav2_params_file = RewrittenYaml(
+                source_file=nav2_params_file,
+                param_rewrites={'robot_radius': '0.70', 'inflation_radius': '0.85'},
+                convert_types=True,
+            )
 
         if enable_slam:
             nav2_launch = os.path.join(pkg_nav2, 'launch', 'navigation_launch.py')
@@ -289,12 +380,6 @@ def _build_runtime_actions(context, *args, **kwargs):
                 'params_file': nav2_params_file,
             }
         else:
-            if not os.path.isfile(map_yaml):
-                raise RuntimeError(
-                    f"Nav2 map file not found: '{map_yaml}'. "
-                    'Save a SLAM map first with `ros2 run nav2_map_server map_saver_cli '
-                    '-f src/fp_robotika/maps/warehouse_map`, or pass enable_slam:=true.'
-                )
             nav2_launch = os.path.join(pkg_nav2, 'launch', 'bringup_launch.py')
             nav2_args = {
                 'map': map_yaml,
@@ -330,9 +415,24 @@ def generate_launch_description() -> LaunchDescription:
             'robot_mode',
             default_value='go2',
             description=(
-                'Robot backend: "go2" (unitree_go2_ros2 CHAMP) '
-                'or "fallback" (built-in scout)'
+                'Robot backend: "go2" (unitree_go2_ros2 CHAMP), '
+                '"b2w" (Unitree B2-W ONNX) or "fallback" (built-in scout)'
             ),
+        ),
+        DeclareLaunchArgument(
+            'b2w_workspace',
+            default_value=EnvironmentVariable('B2W_WORKSPACE', default_value='../fp'),
+            description='Path to the B2-W Gazebo model and policy workspace',
+        ),
+        DeclareLaunchArgument(
+            'b2w_gui',
+            default_value='true',
+            description='Open the Gazebo GUI for B2-W mode',
+        ),
+        DeclareLaunchArgument(
+            'b2w_climb_stairs',
+            default_value='true',
+            description='End the B2-W mission with an ascent to the warehouse mezzanine',
         ),
         DeclareLaunchArgument(
             'world',
@@ -384,7 +484,7 @@ def generate_launch_description() -> LaunchDescription:
             default_value='',
             description=(
                 'Delay (seconds) before starting reactive & mission nodes '
-                '(default: 35.0 for go2, 4.0 for fallback)'
+                '(default: 35.0 for go2, 6.0 for b2w, 4.0 for fallback)'
             ),
         ),
         DeclareLaunchArgument(

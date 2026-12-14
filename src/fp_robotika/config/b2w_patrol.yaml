@@ -1,0 +1,40 @@
+warehouse_mission_node:
+  ros__parameters:
+    patrol_speed: 0.60
+    slowdown_distance: 2.0
+    stuck_timeout_sec: 24.0
+    # The stair foot is west of the first tread at x=-5.70, on the ground floor.
+    waypoints_flat: [
+      -6.0, -2.5,
+      -0.5, -4.2,
+      9.3, -3.0,
+      9.3, 1.7,
+      7.2, 4.0,
+      -1.2, 4.0,
+      -1.5, 6.2,
+      -7.0, 6.2,
+      -6.85, 4.0,
+      -7.6, 3.6,
+      -10.9, 2.8,
+      -10.9, -1.9
+    ]
+    waypoint_names:
+      - "WP0: Loading Dock"
+      - "WP1: South Aisle"
+      - "WP2: East Bay"
+      - "WP3: Pump Approach"
+      - "WP4: Mezzanine Front"
+      - "WP5: Stair Landing"
+      - "WP6: North Aisle"
+      - "WP7: Receiving"
+      - "WP8: Stair Foot"
+      - "WP9: Stair Entrance"
+      - "WP10: West Bay"
+      - "WP11: Pallet Exit"
+
+reactive_avoider_node:
+  ros__parameters:
+    cruise_speed: 0.60
+    front_stop_dist: 0.75
+    front_slow_dist: 1.55
+    front_clear_dist: 1.85

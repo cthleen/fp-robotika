@@ -42,6 +42,9 @@ def test_warehouse_bringup_launch_declares_all_arguments():
     args = _declared_args(ld)
     required_args = {
         'robot_mode',
+        'b2w_workspace',
+        'b2w_gui',
+        'b2w_climb_stairs',
         'world',
         'use_sim_time',
         'enable_reactive',
@@ -63,6 +66,19 @@ def test_warehouse_bringup_launch_declares_all_arguments():
     context = LaunchContext()
     assert args['robot_mode'].default_value[0].perform(context) == 'go2'
     assert args['enable_nav2'].default_value[0].perform(context) == 'false'
+
+
+def test_b2w_mode_reports_missing_policy_workspace(tmp_path):
+    module = _load_launch_module('warehouse_bringup.launch.py')
+    context = LaunchContext()
+    for entity in module.generate_launch_description().entities:
+        if isinstance(entity, DeclareLaunchArgument):
+            entity.execute(context)
+    context.launch_configurations['robot_mode'] = 'b2w'
+    context.launch_configurations['b2w_workspace'] = str(tmp_path)
+
+    with pytest.raises(RuntimeError, match='Missing B2-W files:.*policy.onnx'):
+        module._build_runtime_actions(context)
 
 
 def test_nav2_without_slam_raises_when_map_missing(tmp_path):
