@@ -8,6 +8,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from geometry_msgs.msg import Twist
 from rcl_interfaces.msg import SetParametersResult
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.parameter import Parameter
 from rclpy.qos import qos_profile_sensor_data
@@ -499,12 +500,14 @@ def main(args=None) -> None:
     node = ReactiveAvoiderNode()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
-        node.cmd_pub.publish(Twist())
+        # Jazzy's SIGINT handler may already have shut the context down; publishing then raises.
+        if rclpy.ok():
+            node.cmd_pub.publish(Twist())
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()
 
 
 if __name__ == '__main__':
