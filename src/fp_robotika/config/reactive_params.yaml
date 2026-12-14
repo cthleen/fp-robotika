@@ -7,9 +7,10 @@ reactive_avoider_node:
     cmd_vel_topic: /cmd_vel
     use_mission_input: true
 
-    # Quadruped (Unitree Go2 CHAMP) velocity & smoothness limits
-    cruise_speed: 0.45
-    avoid_turn_speed: 0.65
+    # Velocity limits match the fallback DiffDrive caps (0.30 m/s, 0.50 rad/s) and Go2 gait
+    # limits; higher targets get silently clipped by the robot and skew the slowdown ramp.
+    cruise_speed: 0.30
+    avoid_turn_speed: 0.50
     backup_speed: -0.18
     smoothing_alpha: 0.35
     max_linear_accel: 0.75
@@ -20,7 +21,9 @@ reactive_avoider_node:
     front_stop_dist: 0.60
     front_slow_dist: 1.30
     front_clear_dist: 1.60
-    side_clearance_dist: 0.75
+    # Diagonal sectors see a parallel rack at ~1.1x its lateral distance; AVOID exits at
+    # this +0.15 m, so values above ~0.6 trap the robot turning forever in 1.4 m aisles.
+    side_clearance_dist: 0.55
     aisle_detect_dist: 1.70
     wall_follow_gain: 0.45
 
