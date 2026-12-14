@@ -1,5 +1,6 @@
 from glob import glob
 import os
+
 from setuptools import find_packages, setup
 
 package_name = 'fp_robotika'
@@ -38,9 +39,16 @@ setup(
     zip_safe=True,
     maintainer='FP Robotika Team',
     maintainer_email='team@fp-robotika.local',
-    description='Warehouse autonomous navigation and reactive obstacle avoidance for quadruped robot in ROS 2 Jazzy and Gazebo Harmonic.',
+    description=(
+        'Warehouse autonomous navigation and reactive obstacle avoidance for '
+        'quadruped robot in ROS 2 Jazzy and Gazebo Harmonic.'
+    ),
     license='Apache-2.0',
-    tests_require=['pytest'],
+    extras_require={
+        'test': [
+            'pytest',
+        ],
+    },
     entry_points={
         'console_scripts': [
             'reactive_avoider_node = fp_robotika.reactive_avoider_node:main',
