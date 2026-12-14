@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import time
 import traceback
+from urllib.parse import unquote, urlparse
 from xml.etree import ElementTree
 
 from ament_index_python.packages import get_package_prefix
@@ -18,11 +19,13 @@ from nav_msgs.msg import Odometry
 import numpy as np
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile
 from rclpy.time import Time
 from rosgraph_msgs.msg import Clock
 from std_msgs.msg import Bool, String
 from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
 
+from .b2w_deck import DeckSurvey
 from .b2w_stairs import (
     CLIMB_LEG_DAMPING,
     CLIMB_LEG_STIFFNESS,
@@ -44,6 +47,28 @@ FLOOR_WHEEL_DAMPING = 8.5
 
 def _approach(current, target, limit):
     return current + max(-limit, min(limit, target - current))
+
+
+def _add_mesh_normals(mesh):
+    # The sibling converter emits bare triangles. OGRE needs normals for lighting.
+    lines = mesh.read_text(encoding='utf-8').splitlines(keepends=True)
+    if any(line.startswith('vn ') for line in lines):
+        return
+    points = np.array([line.split()[1:] for line in lines if line.startswith('v ')], dtype=float)
+    faces = np.array([line.split()[1:] for line in lines if line.startswith('f ')], dtype=int)
+    faces -= 1
+    a, b, c = (points[faces[:, column]] for column in range(3))
+    face_normals = np.cross(b - a, c - a)
+    normals = np.zeros_like(points)
+    for column in range(3):
+        np.add.at(normals, faces[:, column], face_normals)
+    lengths = np.linalg.norm(normals, axis=1, keepdims=True)
+    normals /= np.where(lengths > 0.0, lengths, 1.0)
+    with mesh.open('w', encoding='utf-8') as stream:
+        stream.writelines(line for line in lines if not line.startswith('f '))
+        np.savetxt(stream, normals, fmt='vn %.6f %.6f %.6f')
+        indices = np.repeat(faces + 1, 2, axis=1)
+        np.savetxt(stream, indices, fmt='f %d//%d %d//%d %d//%d')
 
 
 def _add_lidar(world_path, climb_stairs):
@@ -69,8 +94,22 @@ def _add_lidar(world_path, climb_stairs):
         tread.find('mu').text = '0.40' if climb_stairs else '0.14'
         ElementTree.SubElement(tread, 'fdir1').text = '0 0 1'  # Cylinder axis.
     # Keep the robot visible to Gazebo's camera and invisible to its own scan.
-    for visual in model.findall('.//visual'):
-        ElementTree.SubElement(visual, 'visibility_flags').text = '1'
+    for link in model.findall('link'):
+        is_wheel = link.get('name').endswith('_foot')
+        for visual in link.findall('visual'):
+            ElementTree.SubElement(visual, 'visibility_flags').text = '1'
+            uri = visual.findtext('geometry/mesh/uri')
+            if uri is not None and uri.startswith('file:'):
+                mesh = Path(unquote(urlparse(uri).path))
+                if mesh.suffix == '.obj' and mesh.parent == world_path.parent:
+                    _add_mesh_normals(mesh)
+            material = ElementTree.SubElement(visual, 'material')
+            ElementTree.SubElement(material, 'ambient').text = (
+                '0.10 0.11 0.13 1' if is_wheel else '0.44 0.47 0.51 1'
+            )
+            ElementTree.SubElement(material, 'diffuse').text = (
+                '0.16 0.17 0.20 1' if is_wheel else '0.62 0.66 0.71 1'
+            )
     model.find("link[@name='base_link']").append(ElementTree.fromstring(f"""
       <sensor name="warehouse_lidar" type="gpu_lidar">
         <pose>0 0 {LIDAR_HEIGHT} 0 0 0</pose>
@@ -108,6 +147,7 @@ class B2wSimulation(Node):
         self.odom_pub = self.create_publisher(Odometry, '/odom', 10)
         self.create_subscription(Twist, '/cmd_vel', self._on_twist, 10)
         self.stairs = None
+        self.deck = None
         self.stair_handoff = None
         if args.climb_stairs:
             self.stairs = StairClimb(actor, runner, self._report_stairs)
@@ -117,6 +157,14 @@ class B2wSimulation(Node):
                 self._on_stair_handoff, 10,
             )
             self.action_scale = np.array([motor['scale'] for motor in motors.values()])
+        if args.survey_mezzanine:
+            self.deck = DeckSurvey(self._report_deck)
+            self.deck_status = self.create_publisher(
+                String, '/b2w/mezzanine_state',
+                QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL),
+            )
+            self.create_subscription(Bool, '/b2w/mezzanine_ready', self._on_deck_ready, 10)
+            self._report_deck('ground')
         self.tf = TransformBroadcaster(self)
         self.static_tf = StaticTransformBroadcaster(self)
         lidar = TransformStamped()
@@ -146,6 +194,13 @@ class B2wSimulation(Node):
     def _report_stairs(self, status):
         self.stair_status.publish(String(data=status))
         self.get_logger().info(f'Stair ascent: {status}')
+
+    def _on_deck_ready(self, msg):
+        self.deck.ready = msg.data
+
+    def _report_deck(self, phase):
+        self.deck_status.publish(String(data=phase))
+        self.get_logger().info(f'Mezzanine: {phase}')
 
     def _on_twist(self, msg):
         if math.isfinite(msg.linear.x) and math.isfinite(msg.angular.z):
@@ -202,7 +257,15 @@ class B2wSimulation(Node):
             self.stair_handoff = None
         if self.stairs is not None and self.stairs.stage != Stage.WAITING:
             commands = self.stairs.ground_commands(state)
+            if self.deck is not None:
+                deck_command = self.deck.update(state, self.stairs.stage)
+                if deck_command is not None:
+                    commands = deck_command
             if commands is None:
+                if self.deck is not None and self.stairs.stage == Stage.COMPLETE:
+                    self.heading = state.yaw
+                    self.linear_target = 0.0
+                    self.angular_target = 0.0
                 return self.stairs.actions(state)
             linear_command, angular_command = commands
         turn_ratio = abs(angular_command) / MAX_ANGULAR_SPEED
@@ -349,7 +412,10 @@ def main():
     parser.add_argument('--sim-time', action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument('--static-map-tf', action='store_true')
     parser.add_argument('--climb-stairs', action='store_true')
+    parser.add_argument('--survey-mezzanine', action='store_true')
     args = parser.parse_args()
+    if args.survey_mezzanine and not args.climb_stairs:
+        parser.error('--survey-mezzanine requires --climb-stairs')
 
     # Optional dependency loaded only in the B2-W virtual environment.
     import run_policy as runner

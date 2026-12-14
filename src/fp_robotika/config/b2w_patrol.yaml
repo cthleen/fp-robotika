@@ -1,6 +1,6 @@
 warehouse_mission_node:
   ros__parameters:
-    patrol_speed: 0.60
+    patrol_speed: 2.5
     slowdown_distance: 2.0
     stuck_timeout_sec: 24.0
     # The stair foot is west of the first tread at x=-5.70, on the ground floor.

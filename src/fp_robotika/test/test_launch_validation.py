@@ -45,6 +45,8 @@ def test_warehouse_bringup_launch_declares_all_arguments():
         'b2w_workspace',
         'b2w_gui',
         'b2w_climb_stairs',
+        'b2w_mezzanine',
+        'b2w_maps_dir',
         'world',
         'use_sim_time',
         'enable_reactive',
@@ -66,6 +68,20 @@ def test_warehouse_bringup_launch_declares_all_arguments():
     context = LaunchContext()
     assert args['robot_mode'].default_value[0].perform(context) == 'go2'
     assert args['enable_nav2'].default_value[0].perform(context) == 'false'
+    assert args['b2w_mezzanine'].default_value[0].perform(context) == 'off'
+
+
+def test_mezzanine_mapping_requires_b2w_stair_mission():
+    module = _load_launch_module('warehouse_bringup.launch.py')
+    context = LaunchContext()
+    for entity in module.generate_launch_description().entities:
+        if isinstance(entity, DeclareLaunchArgument):
+            entity.execute(context)
+    context.launch_configurations['robot_mode'] = 'fallback'
+    context.launch_configurations['b2w_mezzanine'] = 'map'
+
+    with pytest.raises(RuntimeError, match='requires the B2-W stair mission'):
+        module._build_runtime_actions(context)
 
 
 def test_b2w_mode_reports_missing_policy_workspace(tmp_path):

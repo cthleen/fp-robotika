@@ -42,6 +42,8 @@ flowchart LR
 | `/reactive_state` | `std_msgs/msg/String` | `reactive_avoider_node` | `warehouse_mission_node`, QA |
 | `/mission_status` | `std_msgs/msg/String` | `warehouse_mission_node` | QA / Monitoring |
 | `/b2w/stair_status` | `std_msgs/msg/String` | `b2w_sim` | Fase pendakian dan posisi robot di Gazebo |
+| `/b2w/mezzanine_state` | `std_msgs/msg/String` | `b2w_sim` | Fase survei mezzanine |
+| `/map_ground`, `/map_mezzanine` | `nav_msgs/msg/OccupancyGrid` | SLAM Toolbox atau Nav2 Map Server | Peta terpisah untuk tiap lantai dalam mode survei B2-W |
 | `/mission_markers` | `visualization_msgs/msg/MarkerArray` | `warehouse_mission_node` | RViz2 (`warehouse.rviz`) |
 | `/map` | `nav_msgs/msg/OccupancyGrid` | `slam_toolbox` | Nav2, RViz2 |
 | TF `map → odom → base_link` | `tf2_msgs/msg/TFMessage` | `slam_toolbox` (`map→odom`), Robot (`odom→base_link`) | Semua node |
@@ -186,6 +188,38 @@ untuk menjalankan rute patroli 12 waypoint di lantai dasar.
 Konfigurasi Nav2 bawaan mode B2-W memakai radius robot 0,70 m
 dan radius inflasi 0,85 m.
 
+#### Pemetaan dan lokalisasi mezzanine
+
+Mode ini memakai SLAM Toolbox dan Nav2. Jalankan dari root repo setelah build
+dan `source install/setup.zsh`.
+Jika Nav2 dipasang di overlay terpisah, aktifkan overlay tersebut di terminal
+yang sama. Periksa ketersediaan Map Server dengan `ros2 pkg prefix nav2_map_server`.
+
+1. Buat peta kedua lantai.
+
+   ```zsh
+   ros2 launch fp_robotika warehouse_bringup.launch.py robot_mode:=b2w b2w_mezzanine:=map
+   ```
+
+   B2-W menyimpan peta lantai dasar saat mencapai **Stair Foot**. Pemindaian
+   untuk peta dijeda selama pendakian. Di dek atas, robot mengitari mezzanine,
+   berhenti, lalu menyimpan peta mezzanine dan pose awal lokalisasi. File
+   disimpan di `maps/b2w/` secara default.
+
+2. Jalankan lagi untuk melokalisasi robot dengan peta mezzanine yang tersimpan.
+
+   ```zsh
+   ros2 launch fp_robotika warehouse_bringup.launch.py robot_mode:=b2w b2w_mezzanine:=localize
+   ```
+
+   Di dek atas, AMCL memakai pose pendaratan dari sesi pemetaan sebagai
+   perkiraan awal. Robot menunggu estimasi pose AMCL sebelum memulai rute
+   survei. Pantau pose dengan `ros2 topic echo /b2w_mezzanine/amcl_pose`.
+
+`/map` menampilkan lantai aktif di RViz. Gunakan
+`ros2 topic echo /b2w/mezzanine_state` untuk memantau fase survei dan
+`b2w_maps_dir:=/path/to/maps` untuk memilih folder peta yang sama di kedua mode.
+
 ### 4. Mode Opsional Nav2
 - **Online SLAM + Nav2** (matikan reactive agar `/cmd_vel` dikendalikan penuh oleh Nav2):
   ```bash
@@ -204,6 +238,8 @@ dan radius inflasi 0,85 m.
 | `b2w_workspace` | `B2W_WORKSPACE` atau `../fp` | Lokasi model, policy, dan controller Gazebo untuk mode B2-W |
 | `b2w_gui` | `true` | Membuka jendela Gazebo dalam mode B2-W |
 | `b2w_climb_stairs` | `true` | Mengakhiri misi B2-W di mezzanine jika tangga tersedia dan Nav2 tidak aktif |
+| `b2w_mezzanine` | `off` | `map` membuat peta kedua lantai. `localize` memakai peta mezzanine tersimpan untuk AMCL |
+| `b2w_maps_dir` | `maps/b2w` | Folder peta lantai dasar, peta mezzanine, dan pose pendaratan |
 | `world` | `worlds/warehouse_mezzanine.sdf` | Path file world Gazebo Harmonic `.sdf` |
 | `use_sim_time` | `true` | Menggunakan `/clock` simulasi |
 | `enable_reactive` | `true` | Menjalankan `reactive_avoider_node` |

@@ -53,6 +53,7 @@ setup(
         'console_scripts': [
             'reactive_avoider_node = fp_robotika.reactive_avoider_node:main',
             'warehouse_mission_node = fp_robotika.warehouse_mission_node:main',
+            'mezzanine_mapping_node = fp_robotika.mezzanine_mapping_node:main',
         ],
     },
 )

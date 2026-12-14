@@ -27,7 +27,8 @@ from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import EnvironmentVariable, LaunchConfiguration
-from launch_ros.actions import Node
+from launch_ros.actions import LifecycleNode, Node
+import yaml
 
 
 def _as_bool(value: str) -> bool:
@@ -49,7 +50,9 @@ def _has_warehouse_stairs(world):
     return {'model://warehouse_mezzanine_stairs', 'model://warehouse_arch_mezzanine'} <= models
 
 
-def _b2w_actions(context, world, spawn_x, spawn_y, use_sim_time, static_map_tf, climb_stairs):
+def _b2w_actions(
+    context, world, spawn_x, spawn_y, use_sim_time, static_map_tf, climb_stairs, mezzanine_mode,
+):
     workspace = Path(LaunchConfiguration('b2w_workspace').perform(context)).expanduser().resolve()
     python = workspace / '.gazebo-venv/bin/python'
     required = [
@@ -74,6 +77,8 @@ def _b2w_actions(context, world, spawn_x, spawn_y, use_sim_time, static_map_tf, 
         command.append('--static-map-tf')
     if climb_stairs:
         command.append('--climb-stairs')
+    if mezzanine_mode != 'off':
+        command.append('--survey-mezzanine')
     python_path = [str(workspace / 'gazebo'), os.pathsep, os.environ.get('PYTHONPATH', '')]
     simulator = ExecuteProcess(
         cmd=command, additional_env={'PYTHONPATH': python_path}, output='screen',
@@ -85,6 +90,78 @@ def _b2w_actions(context, world, spawn_x, spawn_y, use_sim_time, static_map_tf, 
         )),
         simulator,
     ]
+
+
+def _mezzanine_actions(pkg_fp, mode, maps_dir, use_sim_time):
+    required = ('nav2_map_server', 'nav2_amcl') if mode == 'localize' else ('nav2_map_server',)
+    for package in required:
+        try:
+            get_package_share_directory(package)
+        except PackageNotFoundError as exc:
+            apt_package = package.replace('_', '-')
+            raise RuntimeError(
+                f'B2-W mezzanine mode requires {package}. Source your Nav2 overlay in this '
+                f'terminal, or install it with sudo apt install ros-jazzy-{apt_package}.'
+            ) from exc
+    if mode == 'localize':
+        for filename in ('mezzanine.yaml', 'mezzanine.pgm', 'mezzanine.pose.json'):
+            if not (maps_dir / filename).is_file():
+                raise RuntimeError(
+                    f'Missing mezzanine map file {maps_dir / filename}. '
+                    'Run b2w_mezzanine:=map first with the same b2w_maps_dir.'
+                )
+
+    with open(os.path.join(pkg_fp, 'config', 'slam_params.yaml'), encoding='utf-8') as stream:
+        params = yaml.safe_load(stream)['slam_toolbox']['ros__parameters']
+
+    def mapper(floor, scan):
+        return LifecycleNode(
+            package='slam_toolbox', executable='async_slam_toolbox_node',
+            name='slam_toolbox', namespace=f'b2w_{floor}', output='screen',
+            parameters=[{
+                **params, 'use_sim_time': use_sim_time, 'use_map_saver': False,
+                'use_lifecycle_manager': False, 'scan_topic': scan,
+            }],
+            remappings=[('/map', f'/map_{floor}'), ('/map_metadata', f'/map_{floor}_metadata')],
+        )
+
+    actions = [mapper('ground', '/b2w/ground_scan')]
+    if mode == 'map':
+        actions.extend([
+            mapper('mezzanine', '/b2w/mezzanine_scan'),
+            LifecycleNode(
+                package='nav2_map_server', executable='map_saver_server',
+                name='b2w_map_saver', namespace='', output='screen',
+                parameters=[{'use_sim_time': use_sim_time, 'save_map_timeout': 8.0}],
+            ),
+        ])
+    else:
+        actions.extend([
+            LifecycleNode(
+                package='nav2_map_server', executable='map_server',
+                name='map_server', namespace='b2w_mezzanine', output='screen',
+                parameters=[{
+                    'use_sim_time': use_sim_time,
+                    'yaml_filename': str(maps_dir / 'mezzanine.yaml'),
+                    'topic_name': '/map_mezzanine', 'frame_id': 'map',
+                }],
+            ),
+            LifecycleNode(
+                package='nav2_amcl', executable='amcl', name='amcl',
+                namespace='b2w_mezzanine', output='screen',
+                parameters=[{
+                    'use_sim_time': use_sim_time, 'global_frame_id': 'map',
+                    'odom_frame_id': 'odom', 'base_frame_id': 'base_link',
+                    'scan_topic': '/b2w/mezzanine_scan', 'map_topic': '/map_mezzanine',
+                    'laser_max_range': 12.0,
+                }],
+            ),
+        ])
+    actions.append(Node(
+        package='fp_robotika', executable='mezzanine_mapping_node', output='screen',
+        parameters=[{'mode': mode, 'maps_dir': str(maps_dir), 'use_sim_time': use_sim_time}],
+    ))
+    return actions
 
 
 def _load_go2_launch_actions(
@@ -151,6 +228,9 @@ def _build_runtime_actions(context, *args, **kwargs):
     enable_mission = _as_bool(LaunchConfiguration('enable_mission').perform(context))
     enable_slam = _as_bool(LaunchConfiguration('enable_slam').perform(context))
     enable_nav2 = _as_bool(LaunchConfiguration('enable_nav2').perform(context))
+    mezzanine_mode = LaunchConfiguration('b2w_mezzanine').perform(context).strip().lower()
+    if mezzanine_mode not in {'off', 'map', 'localize'}:
+        raise RuntimeError('b2w_mezzanine expects off, map, or localize.')
     nav2_params_file = LaunchConfiguration('nav2_params_file').perform(context)
     map_yaml = LaunchConfiguration('map').perform(context)
     disable_camera = LaunchConfiguration('disable_camera').perform(context)
@@ -184,6 +264,19 @@ def _build_runtime_actions(context, *args, **kwargs):
         and _as_bool(LaunchConfiguration('b2w_climb_stairs').perform(context))
         and _has_warehouse_stairs(world_path)
     )
+    if mezzanine_mode != 'off':
+        if not (climb_stairs and enable_slam and enable_reactive):
+            raise RuntimeError(
+                'b2w_mezzanine requires the B2-W stair mission, reactive avoidance, and SLAM.'
+            )
+        maps_path = LaunchConfiguration('b2w_maps_dir').perform(context)
+        maps_dir = Path(maps_path).expanduser().resolve()
+        actions.extend(_mezzanine_actions(pkg_fp, mezzanine_mode, maps_dir, use_sim_time))
+    elif enable_slam:
+        actions.append(IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(os.path.join(pkg_fp, 'launch', 'slam.launch.py')),
+            launch_arguments={'use_sim_time': use_sim_time_str}.items(),
+        ))
     if robot_mode == 'go2':
         try:
             pkg_go2_sim = get_package_share_directory('unitree_go2_sim')
@@ -252,7 +345,7 @@ def _build_runtime_actions(context, *args, **kwargs):
     elif robot_mode == 'b2w':
         actions.extend(_b2w_actions(
             context, world_path, spawn_x, spawn_y, use_sim_time, not (enable_slam or enable_nav2),
-            climb_stairs,
+            climb_stairs, mezzanine_mode,
         ))
     else:
         pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
@@ -406,7 +499,6 @@ def generate_launch_description() -> LaunchDescription:
     rviz_config = os.path.join(pkg_fp, 'rviz', 'warehouse.rviz')
     models_path = os.path.join(pkg_fp, 'models')
 
-    enable_slam = LaunchConfiguration('enable_slam')
     rviz_flag = LaunchConfiguration('rviz')
     use_sim_time = LaunchConfiguration('use_sim_time')
 
@@ -433,6 +525,16 @@ def generate_launch_description() -> LaunchDescription:
             'b2w_climb_stairs',
             default_value='true',
             description='End the B2-W mission with an ascent to the warehouse mezzanine',
+        ),
+        DeclareLaunchArgument(
+            'b2w_mezzanine',
+            default_value='off',
+            description='Upper deck survey with new maps (map) or saved-map AMCL (localize)',
+        ),
+        DeclareLaunchArgument(
+            'b2w_maps_dir',
+            default_value='maps/b2w',
+            description='Directory for generated B2-W floor maps and landing pose',
         ),
         DeclareLaunchArgument(
             'world',
@@ -522,13 +624,6 @@ def generate_launch_description() -> LaunchDescription:
             value=models_path + os.pathsep + os.environ.get('GZ_SIM_RESOURCE_PATH', ''),
         ),
         OpaqueFunction(function=_build_runtime_actions),
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(
-                os.path.join(pkg_fp, 'launch', 'slam.launch.py')
-            ),
-            launch_arguments={'use_sim_time': use_sim_time}.items(),
-            condition=IfCondition(enable_slam),
-        ),
         Node(
             package='rviz2',
             executable='rviz2',
