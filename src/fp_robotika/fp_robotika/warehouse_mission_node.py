@@ -86,8 +86,8 @@ class WarehouseMissionNode(Node):
             'mission_status_topic', '/mission_status'
         ).value
         self.marker_frame_id = self.declare_parameter('marker_frame_id', 'odom').value
-        self.patrol_speed = self.declare_parameter('patrol_speed', 0.45).value
-        self.max_angular_speed = self.declare_parameter('max_angular_speed', 0.65).value
+        self.patrol_speed = self.declare_parameter('patrol_speed', 0.30).value
+        self.max_angular_speed = self.declare_parameter('max_angular_speed', 0.50).value
         self.heading_kp = self.declare_parameter('heading_kp', 1.1).value
         self.goal_tolerance = self.declare_parameter('goal_tolerance', 0.5).value
         self.slowdown_distance = self.declare_parameter('slowdown_distance', 1.5).value
@@ -104,7 +104,7 @@ class WarehouseMissionNode(Node):
         self.recovery_duration_sec = self.declare_parameter('recovery_duration_sec', 2.0).value
         self.recovery_linear_speed = self.declare_parameter('recovery_linear_speed', -0.15).value
         self.recovery_angular_speed = self.declare_parameter(
-            'recovery_angular_speed', 0.55
+            'recovery_angular_speed', 0.50
         ).value
         self.loop_patrol = self.declare_parameter('loop_patrol', True).value
         flat_coords = self.declare_parameter('waypoints_flat', DEFAULT_WAYPOINTS_FLAT).value
@@ -420,10 +420,15 @@ def main(args=None) -> None:
         if rclpy.ok():
             raise
     finally:
-        if rclpy.ok():
-            node.cmd_pub.publish(Twist())
-        node.destroy_node()
-        rclpy.try_shutdown()
+        try:
+            if rclpy.ok():
+                node.cmd_pub.publish(Twist())
+            node.destroy_node()
+        except KeyboardInterrupt:
+            # A launch group can forward SIGINT again during node destruction.
+            pass
+        finally:
+            rclpy.try_shutdown()
 
 
 if __name__ == '__main__':

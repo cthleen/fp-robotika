@@ -5,8 +5,9 @@ warehouse_mission_node:
     mission_cmd_topic: /mission_cmd_vel
     mission_status_topic: /mission_status
     marker_frame_id: odom
-    patrol_speed: 0.45
-    max_angular_speed: 0.65
+    # Match the DiffDrive limits in warehouse_scout_fallback.sdf.
+    patrol_speed: 0.30
+    max_angular_speed: 0.50
     heading_kp: 1.1
     goal_tolerance: 0.5
     slowdown_distance: 1.5
@@ -18,7 +19,7 @@ warehouse_mission_node:
     max_recovery_attempts: 3
     recovery_duration_sec: 2.0
     recovery_linear_speed: -0.15
-    recovery_angular_speed: 0.55
+    recovery_angular_speed: 0.50
     loop_patrol: true
     # Alternating x, y in odom (fallback starts at the world origin, yaw 0).
     # Pass east of the columns, north of the stairs and west of the loaded pallets.
