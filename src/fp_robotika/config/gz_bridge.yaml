@@ -1,36 +1,58 @@
-# Gazebo Harmonic <-> ROS 2 Jazzy bridge mappings (used in fallback robot mode)
+# Gazebo Harmonic <-> ROS 2 Jazzy bridge for robot_mode:=fallback (urdf/warehouse_scout_fallback.sdf).
+# Loaded by launch/warehouse_bringup.launch.py through ros_gz_bridge parameter_bridge.
+#
+# Team topic contract (00_overview_workflow.md):
+#   /clock    rosgraph_msgs/msg/Clock       GZ -> ROS   world clock, needed by use_sim_time:=true
+#   /scan     sensor_msgs/msg/LaserScan     GZ -> ROS   frame_id base_link, 360 beams, 0.12-12 m, 10 Hz
+#   /odom     nav_msgs/msg/Odometry         GZ -> ROS   odom -> base_link, 50 Hz
+#   /imu      sensor_msgs/msg/Imu           GZ -> ROS   frame_id base_link, 100 Hz
+#   /tf       tf2_msgs/msg/TFMessage        GZ -> ROS   odom -> base_link (DiffDrive), 50 Hz
+#   /cmd_vel  geometry_msgs/msg/Twist       ROS -> GZ   DiffDrive, capped at 0.30 m/s and 0.50 rad/s
+#
+# robot_mode:=go2 uses config/gz_bridge_go2.yaml instead: the unitree_go2_sim launch already
+# bridges /clock itself, and a second /clock publisher would duplicate every clock tick.
+#
+# lazy: false keeps each bridge publishing even before a ROS subscriber appears, so
+# `ros2 topic hz` and late-starting nodes (slam_toolbox, RViz) see data straight away.
+
 - ros_topic_name: /clock
   gz_topic_name: /clock
   ros_type_name: rosgraph_msgs/msg/Clock
   gz_type_name: gz.msgs.Clock
   direction: GZ_TO_ROS
-
-- ros_topic_name: /cmd_vel
-  gz_topic_name: /cmd_vel
-  ros_type_name: geometry_msgs/msg/Twist
-  gz_type_name: gz.msgs.Twist
-  direction: ROS_TO_GZ
-
-- ros_topic_name: /odom
-  gz_topic_name: /odom
-  ros_type_name: nav_msgs/msg/Odometry
-  gz_type_name: gz.msgs.Odometry
-  direction: GZ_TO_ROS
+  lazy: false
 
 - ros_topic_name: /scan
   gz_topic_name: /scan
   ros_type_name: sensor_msgs/msg/LaserScan
   gz_type_name: gz.msgs.LaserScan
   direction: GZ_TO_ROS
+  lazy: false
+
+- ros_topic_name: /odom
+  gz_topic_name: /odom
+  ros_type_name: nav_msgs/msg/Odometry
+  gz_type_name: gz.msgs.Odometry
+  direction: GZ_TO_ROS
+  lazy: false
 
 - ros_topic_name: /imu
   gz_topic_name: /imu
   ros_type_name: sensor_msgs/msg/Imu
   gz_type_name: gz.msgs.IMU
   direction: GZ_TO_ROS
+  lazy: false
 
 - ros_topic_name: /tf
   gz_topic_name: /tf
   ros_type_name: tf2_msgs/msg/TFMessage
   gz_type_name: gz.msgs.Pose_V
   direction: GZ_TO_ROS
+  lazy: false
+
+- ros_topic_name: /cmd_vel
+  gz_topic_name: /cmd_vel
+  ros_type_name: geometry_msgs/msg/Twist
+  gz_type_name: gz.msgs.Twist
+  direction: ROS_TO_GZ
+  lazy: false

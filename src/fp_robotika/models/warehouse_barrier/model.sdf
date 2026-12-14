@@ -1,0 +1,45 @@
+<?xml version="1.0" ?>
+<!--
+  warehouse_barrier : yellow-black hazard barrier for the narrowing-aisle scenario.
+  1.50 x 0.50 x 1.00 m, static. Its solid panel spans z 0.17-0.83 m, so the 2D LiDAR plane
+  (z ~ 0.35 m) always sees a flat surface. Put two or three in a row to squeeze an aisle.
+-->
+<sdf version="1.9">
+  <model name="warehouse_barrier">
+    <static>true</static>
+    <link name="barrier_link">
+      <!-- ===== Collision: base feet, posts, solid panel (covers z 0.17-0.83 m) ===== -->
+      <collision name="foot_col_0"><pose>-0.7 0 0.03 0 0 0</pose><geometry><box><size>0.16 0.5 0.06</size></box></geometry></collision>
+      <collision name="post_col_0"><pose>-0.7 0 0.53 0 0 0</pose><geometry><cylinder><radius>0.03</radius><length>0.94</length></cylinder></geometry></collision>
+      <collision name="foot_col_1"><pose>0.7 0 0.03 0 0 0</pose><geometry><box><size>0.16 0.5 0.06</size></box></geometry></collision>
+      <collision name="post_col_1"><pose>0.7 0 0.53 0 0 0</pose><geometry><cylinder><radius>0.03</radius><length>0.94</length></cylinder></geometry></collision>
+      <collision name="panel_col"><pose>0 0 0.5 0 0 0</pose><geometry><box><size>1.36 0.05 0.66</size></box></geometry></collision>
+      <!-- ===== Base feet (rubber) and yellow steel posts with caps ===== -->
+      <visual name="foot_0"><pose>-0.7 0 0.03 0 0 0</pose><geometry><box><size>0.16 0.5 0.06</size></box></geometry><material><ambient>0.06 0.06 0.06 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="post_0"><pose>-0.7 0 0.53 0 0 0</pose><geometry><cylinder><radius>0.03</radius><length>0.94</length></cylinder></geometry><material><ambient>0.85 0.66 0.02 1</ambient><diffuse>0.98 0.78 0.04 1</diffuse><specular>0.4 0.4 0.3 1</specular></material></visual>
+      <visual name="post_cap_0"><pose>-0.7 0 1 0 0 0</pose><geometry><cylinder><radius>0.033</radius><length>0.02</length></cylinder></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <visual name="post_reflector_0"><pose>-0.7 0 0.92 0 0 0</pose><geometry><box><size>0.035 0.062 0.05</size></box></geometry><material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse><specular>0.6 0.6 0.6 1</specular><emissive>0.15 0.15 0.15 1</emissive></material></visual>
+      <visual name="foot_1"><pose>0.7 0 0.03 0 0 0</pose><geometry><box><size>0.16 0.5 0.06</size></box></geometry><material><ambient>0.06 0.06 0.06 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual>
+      <visual name="post_1"><pose>0.7 0 0.53 0 0 0</pose><geometry><cylinder><radius>0.03</radius><length>0.94</length></cylinder></geometry><material><ambient>0.85 0.66 0.02 1</ambient><diffuse>0.98 0.78 0.04 1</diffuse><specular>0.4 0.4 0.3 1</specular></material></visual>
+      <visual name="post_cap_1"><pose>0.7 0 1 0 0 0</pose><geometry><cylinder><radius>0.033</radius><length>0.02</length></cylinder></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <visual name="post_reflector_1"><pose>0.7 0 0.92 0 0 0</pose><geometry><box><size>0.035 0.062 0.05</size></box></geometry><material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse><specular>0.6 0.6 0.6 1</specular><emissive>0.15 0.15 0.15 1</emissive></material></visual>
+      <!-- ===== Hazard panel: yellow board, 45 deg black stripes, black frame ===== -->
+      <visual name="panel"><pose>0 0 0.5 0 0 0</pose><geometry><box><size>1.3 0.04 0.6</size></box></geometry><material><ambient>0.85 0.66 0.02 1</ambient><diffuse>0.98 0.78 0.04 1</diffuse><specular>0.4 0.4 0.3 1</specular></material></visual>
+      <visual name="stripe_0"><pose>-0.575 0 0.725 0 -0.7854 0</pose><geometry><box><size>0.2121 0.046 0.0707</size></box></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <visual name="stripe_1"><pose>-0.475 0 0.625 0 -0.7854 0</pose><geometry><box><size>0.495 0.046 0.0707</size></box></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <visual name="stripe_2"><pose>-0.375 0 0.525 0 -0.7854 0</pose><geometry><box><size>0.7778 0.046 0.0707</size></box></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <visual name="stripe_3"><pose>-0.2 0 0.5 0 -0.7854 0</pose><geometry><box><size>0.8485 0.046 0.0707</size></box></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <visual name="stripe_4"><pose>0 0 0.5 0 -0.7854 0</pose><geometry><box><size>0.8485 0.046 0.0707</size></box></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <visual name="stripe_5"><pose>0.2 0 0.5 0 -0.7854 0</pose><geometry><box><size>0.8485 0.046 0.0707</size></box></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <visual name="stripe_6"><pose>0.375 0 0.475 0 -0.7854 0</pose><geometry><box><size>0.7778 0.046 0.0707</size></box></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <visual name="stripe_7"><pose>0.475 0 0.375 0 -0.7854 0</pose><geometry><box><size>0.495 0.046 0.0707</size></box></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <visual name="stripe_8"><pose>0.575 0 0.275 0 -0.7854 0</pose><geometry><box><size>0.2121 0.046 0.0707</size></box></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <visual name="frame_top"><pose>0 0 0.8 0 0 0</pose><geometry><box><size>1.37 0.05 0.07</size></box></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <visual name="frame_bottom"><pose>0 0 0.2 0 0 0</pose><geometry><box><size>1.37 0.05 0.07</size></box></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <visual name="frame_left"><pose>-0.65 0 0.5 0 0 0</pose><geometry><box><size>0.07 0.05 0.6</size></box></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <visual name="frame_right"><pose>0.65 0 0.5 0 0 0</pose><geometry><box><size>0.07 0.05 0.6</size></box></geometry><material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual>
+      <!-- ===== Top handrail ===== -->
+      <visual name="top_rail"><pose>0 0 0.95 0 1.5708 0</pose><geometry><cylinder><radius>0.022</radius><length>1.4</length></cylinder></geometry><material><ambient>0.85 0.66 0.02 1</ambient><diffuse>0.98 0.78 0.04 1</diffuse><specular>0.4 0.4 0.3 1</specular></material></visual>
+    </link>
+  </model>
+</sdf>

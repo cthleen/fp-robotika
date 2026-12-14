@@ -1,3 +1,7 @@
+# unitree_go2_ros2 follows the `main` branch (targets ROS 2 Jazzy + Gazebo Harmonic).
+# Last commit checked:
+#   55ff151632a0220bf3ae0c0772392615d86da7a8
+
 repositories:
   unitree_go2_ros2:
     type: git

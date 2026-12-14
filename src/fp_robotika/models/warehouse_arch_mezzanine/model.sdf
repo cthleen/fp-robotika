@@ -1,0 +1,1263 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="warehouse_arch_mezzanine">
+    <static>true</static>
+    <link name="structure">
+      <collision name="deck_slab_collision">
+        <pose>4 4 2.35 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>8 6 0.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="deck_slab_visual">
+        <pose>4 4 2.35 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>8 6 0.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.47 0.54 0.56 1</ambient>
+          <diffuse>0.47 0.54 0.56 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+          <pbr>
+            <metal>
+              <metalness>0.22</metalness>
+              <roughness>0.68</roughness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+      <collision name="long_girder_0_collision">
+        <pose>4 1.35 2.18 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>8 0.18 0.24</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="girder_flange_0_-1_visual">
+        <pose>4 1.35 2.0725 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>8 0.18 0.025</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="girder_flange_0_1_visual">
+        <pose>4 1.35 2.2875 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>8 0.18 0.025</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="girder_web_0_visual">
+        <pose>4 1.35 2.18 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>8 0.035 0.19</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="column_shoe_0_0_collision">
+        <pose>0.35 1.35 0.011 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.28 0.28 0.022</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="column_shoe_0_0_visual">
+        <pose>0.35 1.35 0.011 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.28 0.28 0.022</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="column_0_0_collision">
+        <pose>0.35 1.35 1.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 0.18 2.038</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="column_0_0_visual">
+        <pose>0.35 1.35 1.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 0.18 2.038</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="column_shoe_0_1_collision">
+        <pose>4 1.35 0.011 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.28 0.28 0.022</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="column_shoe_0_1_visual">
+        <pose>4 1.35 0.011 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.28 0.28 0.022</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="column_0_1_collision">
+        <pose>4 1.35 1.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 0.18 2.038</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="column_0_1_visual">
+        <pose>4 1.35 1.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 0.18 2.038</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="column_shoe_0_2_collision">
+        <pose>7.65 1.35 0.011 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.28 0.28 0.022</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="column_shoe_0_2_visual">
+        <pose>7.65 1.35 0.011 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.28 0.28 0.022</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="column_0_2_collision">
+        <pose>7.65 1.35 1.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 0.18 2.038</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="column_0_2_visual">
+        <pose>7.65 1.35 1.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 0.18 2.038</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="long_girder_1_collision">
+        <pose>4 6.65 2.18 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>8 0.18 0.24</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="girder_flange_1_-1_visual">
+        <pose>4 6.65 2.0725 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>8 0.18 0.025</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="girder_flange_1_1_visual">
+        <pose>4 6.65 2.2875 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>8 0.18 0.025</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <visual name="girder_web_1_visual">
+        <pose>4 6.65 2.18 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>8 0.035 0.19</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="column_shoe_1_0_collision">
+        <pose>0.35 6.65 0.011 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.28 0.28 0.022</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="column_shoe_1_0_visual">
+        <pose>0.35 6.65 0.011 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.28 0.28 0.022</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="column_1_0_collision">
+        <pose>0.35 6.65 1.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 0.18 2.038</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="column_1_0_visual">
+        <pose>0.35 6.65 1.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 0.18 2.038</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="column_shoe_1_1_collision">
+        <pose>4 6.65 0.011 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.28 0.28 0.022</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="column_shoe_1_1_visual">
+        <pose>4 6.65 0.011 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.28 0.28 0.022</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="column_1_1_collision">
+        <pose>4 6.65 1.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 0.18 2.038</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="column_1_1_visual">
+        <pose>4 6.65 1.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 0.18 2.038</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="column_shoe_1_2_collision">
+        <pose>7.65 6.65 0.011 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.28 0.28 0.022</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="column_shoe_1_2_visual">
+        <pose>7.65 6.65 0.011 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.28 0.28 0.022</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="column_1_2_collision">
+        <pose>7.65 6.65 1.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 0.18 2.038</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="column_1_2_visual">
+        <pose>7.65 6.65 1.041 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 0.18 2.038</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="crossbeam_0_collision">
+        <pose>0.35 4 2.18 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 5.12 0.24</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="crossbeam_0_visual">
+        <pose>0.35 4 2.18 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 5.12 0.24</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="crossbeam_1_collision">
+        <pose>4 4 2.18 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 5.12 0.24</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="crossbeam_1_visual">
+        <pose>4 4 2.18 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 5.12 0.24</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="crossbeam_2_collision">
+        <pose>7.65 4 2.18 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 5.12 0.24</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="crossbeam_2_visual">
+        <pose>7.65 4 2.18 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 5.12 0.24</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.19 0.27 0.31 1</ambient>
+          <diffuse>0.19 0.27 0.31 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_south_post_0_collision">
+        <pose>0.03 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_south_post_0_visual">
+        <pose>0.03 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_south_post_1_collision">
+        <pose>1.16428571 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_south_post_1_visual">
+        <pose>1.16428571 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_south_post_2_collision">
+        <pose>2.29857143 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_south_post_2_visual">
+        <pose>2.29857143 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_south_post_3_collision">
+        <pose>3.43285714 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_south_post_3_visual">
+        <pose>3.43285714 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_south_post_4_collision">
+        <pose>4.56714286 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_south_post_4_visual">
+        <pose>4.56714286 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_south_post_5_collision">
+        <pose>5.70142857 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_south_post_5_visual">
+        <pose>5.70142857 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_south_post_6_collision">
+        <pose>6.83571429 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_south_post_6_visual">
+        <pose>6.83571429 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_south_top_collision">
+        <pose>4 1.03 3.47 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>7.94 0.06 0.06</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_south_top_visual">
+        <pose>4 1.03 3.47 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>7.94 0.06 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_south_mid_collision">
+        <pose>4 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>7.94 0.06 0.06</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_south_mid_visual">
+        <pose>4 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>7.94 0.06 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_south_toe_collision">
+        <pose>4 1.03 2.45 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>7.94 0.03 0.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_south_toe_visual">
+        <pose>4 1.03 2.45 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>7.94 0.03 0.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_east_post_0_collision">
+        <pose>7.97 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_east_post_0_visual">
+        <pose>7.97 1.03 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_east_post_1_collision">
+        <pose>7.97 2.218 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_east_post_1_visual">
+        <pose>7.97 2.218 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_east_post_2_collision">
+        <pose>7.97 3.406 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_east_post_2_visual">
+        <pose>7.97 3.406 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_east_post_3_collision">
+        <pose>7.97 4.594 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_east_post_3_visual">
+        <pose>7.97 4.594 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_east_post_4_collision">
+        <pose>7.97 5.782 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_east_post_4_visual">
+        <pose>7.97 5.782 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_east_top_collision">
+        <pose>7.97 4 3.47 0 0 1.57079633</pose>
+        <geometry>
+          <box>
+            <size>5.94 0.06 0.06</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_east_top_visual">
+        <pose>7.97 4 3.47 0 0 1.57079633</pose>
+        <geometry>
+          <box>
+            <size>5.94 0.06 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_east_mid_collision">
+        <pose>7.97 4 2.95 0 0 1.57079633</pose>
+        <geometry>
+          <box>
+            <size>5.94 0.06 0.06</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_east_mid_visual">
+        <pose>7.97 4 2.95 0 0 1.57079633</pose>
+        <geometry>
+          <box>
+            <size>5.94 0.06 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_east_toe_collision">
+        <pose>7.97 4 2.45 0 0 1.57079633</pose>
+        <geometry>
+          <box>
+            <size>5.94 0.03 0.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_east_toe_visual">
+        <pose>7.97 4 2.45 0 0 1.57079633</pose>
+        <geometry>
+          <box>
+            <size>5.94 0.03 0.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_north_post_0_collision">
+        <pose>7.97 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_north_post_0_visual">
+        <pose>7.97 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_north_post_1_collision">
+        <pose>6.83571429 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_north_post_1_visual">
+        <pose>6.83571429 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_north_post_2_collision">
+        <pose>5.70142857 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_north_post_2_visual">
+        <pose>5.70142857 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_north_post_3_collision">
+        <pose>4.56714286 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_north_post_3_visual">
+        <pose>4.56714286 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_north_post_4_collision">
+        <pose>3.43285714 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_north_post_4_visual">
+        <pose>3.43285714 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_north_post_5_collision">
+        <pose>2.29857143 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_north_post_5_visual">
+        <pose>2.29857143 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_north_post_6_collision">
+        <pose>1.16428571 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_north_post_6_visual">
+        <pose>1.16428571 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_north_top_collision">
+        <pose>4 6.97 3.47 0 0 3.14159265</pose>
+        <geometry>
+          <box>
+            <size>7.94 0.06 0.06</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_north_top_visual">
+        <pose>4 6.97 3.47 0 0 3.14159265</pose>
+        <geometry>
+          <box>
+            <size>7.94 0.06 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_north_mid_collision">
+        <pose>4 6.97 2.95 0 0 3.14159265</pose>
+        <geometry>
+          <box>
+            <size>7.94 0.06 0.06</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_north_mid_visual">
+        <pose>4 6.97 2.95 0 0 3.14159265</pose>
+        <geometry>
+          <box>
+            <size>7.94 0.06 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_north_toe_collision">
+        <pose>4 6.97 2.45 0 0 3.14159265</pose>
+        <geometry>
+          <box>
+            <size>7.94 0.03 0.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_north_toe_visual">
+        <pose>4 6.97 2.45 0 0 3.14159265</pose>
+        <geometry>
+          <box>
+            <size>7.94 0.03 0.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_west_south_post_0_collision">
+        <pose>0.03 3.22 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_west_south_post_0_visual">
+        <pose>0.03 3.22 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_west_south_post_1_collision">
+        <pose>0.03 2.125 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_west_south_post_1_visual">
+        <pose>0.03 2.125 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_west_south_top_collision">
+        <pose>0.03 2.125 3.47 0 0 -1.57079633</pose>
+        <geometry>
+          <box>
+            <size>2.19 0.06 0.06</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_west_south_top_visual">
+        <pose>0.03 2.125 3.47 0 0 -1.57079633</pose>
+        <geometry>
+          <box>
+            <size>2.19 0.06 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_west_south_mid_collision">
+        <pose>0.03 2.125 2.95 0 0 -1.57079633</pose>
+        <geometry>
+          <box>
+            <size>2.19 0.06 0.06</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_west_south_mid_visual">
+        <pose>0.03 2.125 2.95 0 0 -1.57079633</pose>
+        <geometry>
+          <box>
+            <size>2.19 0.06 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_west_south_toe_collision">
+        <pose>0.03 2.125 2.45 0 0 -1.57079633</pose>
+        <geometry>
+          <box>
+            <size>2.19 0.03 0.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_west_south_toe_visual">
+        <pose>0.03 2.125 2.45 0 0 -1.57079633</pose>
+        <geometry>
+          <box>
+            <size>2.19 0.03 0.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_west_north_post_0_collision">
+        <pose>0.03 4.78 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_west_north_post_0_visual">
+        <pose>0.03 4.78 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_west_north_post_1_collision">
+        <pose>0.03 5.875 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_west_north_post_1_visual">
+        <pose>0.03 5.875 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_west_north_post_2_collision">
+        <pose>0.03 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_west_north_post_2_visual">
+        <pose>0.03 6.97 2.95 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.06 0.06 1.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_west_north_top_collision">
+        <pose>0.03 5.875 3.47 0 0 1.57079633</pose>
+        <geometry>
+          <box>
+            <size>2.19 0.06 0.06</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_west_north_top_visual">
+        <pose>0.03 5.875 3.47 0 0 1.57079633</pose>
+        <geometry>
+          <box>
+            <size>2.19 0.06 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_west_north_mid_collision">
+        <pose>0.03 5.875 2.95 0 0 1.57079633</pose>
+        <geometry>
+          <box>
+            <size>2.19 0.06 0.06</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_west_north_mid_visual">
+        <pose>0.03 5.875 2.95 0 0 1.57079633</pose>
+        <geometry>
+          <box>
+            <size>2.19 0.06 0.06</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+      <collision name="guard_west_north_toe_collision">
+        <pose>0.03 5.875 2.45 0 0 1.57079633</pose>
+        <geometry>
+          <box>
+            <size>2.19 0.03 0.1</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="guard_west_north_toe_visual">
+        <pose>0.03 5.875 2.45 0 0 1.57079633</pose>
+        <geometry>
+          <box>
+            <size>2.19 0.03 0.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.98 0.68 0.045 1</ambient>
+          <diffuse>0.98 0.68 0.045 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>
