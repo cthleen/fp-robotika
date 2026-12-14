@@ -4,6 +4,10 @@ Simulasi robot quadruped **Unitree B2-W** (ONNX) dan **Unitree Go2** (CHAMP) unt
 
 ---
 
+<p align="center">
+  <img src="docs/preview.gif" alt="Demo" width="1000">
+</p>   
+
 ## Fitur Utama
 
 - **Custom Warehouse Mezzanine World (`warehouse_mezzanine.sdf`)**: Lingkungan gudang industri dengan marka lantai, rak palet bertingkat, struktur mezzanine lantai 2 beserta tangga dan guardrail, serta 3 rintangan lorong selatan (`aisle_safety_barrier`, `aisle_pallet_crate`, `aisle_drum_cluster`).
@@ -339,7 +343,7 @@ Cakupan test (`22` test cases):
 
 ## Screenshot & Demo
 
-> *Tambahkan gambar ke `docs/images/` (setelah merge Dev 5 `maps/warehouse_map.*` dan perekaman demo final) serta tautan video demo maks. 3 menit sebelum pengumpulan H-1.*
+<p align=center><video src="https://github.com/cthleen/fp-robotika/docs/full_run.mp4" width="720" controls></video></p>
 
 - **Gazebo Harmonic — Custom Warehouse Mezzanine World**: *(tambahkan `docs/images/gazebo_warehouse.png`)*
 - **RViz2 — SLAM Mapping, LaserScan & Patrol Markers**: *(tambahkan `docs/images/rviz_slam_patrol.png`)*
