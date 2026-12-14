@@ -1,5 +1,6 @@
 """Master one-command bring-up launch file for FP Robotika warehouse simulation."""
 
+import importlib.util
 import os
 
 from ament_index_python.packages import (
@@ -9,10 +10,13 @@ from ament_index_python.packages import (
 from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
+    GroupAction,
     IncludeLaunchDescription,
     LogInfo,
     OpaqueFunction,
     SetEnvironmentVariable,
+    SetLaunchConfiguration,
+    TimerAction,
 )
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -20,13 +24,99 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 
-def _build_simulation_actions(context, *args, **kwargs):
+def _as_bool(value: str) -> bool:
+    return value.strip().lower() in {'1', 'true', 'yes', 'on'}
+
+
+def _load_go2_launch_actions(
+    pkg_go2_sim: str,
+    launch_arguments: dict,
+    suppress_static_map_tf: bool,
+):
+    """Load unitree_go2_launch.py, optionally filtering its static map->odom TF."""
+    launch_file = os.path.join(pkg_go2_sim, 'launch', 'unitree_go2_launch.py')
+    if not suppress_static_map_tf:
+        return [
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(launch_file),
+                launch_arguments=launch_arguments.items(),
+            )
+        ]
+
+    spec = importlib.util.spec_from_file_location('unitree_go2_launch_upstream', launch_file)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f'Unable to load upstream launch file: {launch_file}')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    upstream_ld = module.generate_launch_description()
+
+    filtered_entities = []
+    suppressed = False
+    for entity in upstream_ld.entities:
+        # Suppress upstream static map->odom TF when SLAM or Nav2 AMCL owns map->odom.
+        if (
+            isinstance(entity, Node)
+            and getattr(entity, '_Node__node_name', None) == 'map_to_odom_tf_node'
+        ):
+            suppressed = True
+            continue
+        filtered_entities.append(entity)
+
+    scoped_actions = [
+        SetLaunchConfiguration(name=key, value=val)
+        for key, val in launch_arguments.items()
+    ]
+    scoped_actions.extend(filtered_entities)
+
+    actions = []
+    if suppressed:
+        actions.append(
+            LogInfo(
+                msg=(
+                    '[fp_robotika] Suppressed upstream static map->odom TF '
+                    '(map->odom owned by SLAM/Nav2).'
+                )
+            )
+        )
+    actions.append(GroupAction(actions=scoped_actions, scoped=True))
+    return actions
+
+
+def _build_runtime_actions(context, *args, **kwargs):
     pkg_fp = get_package_share_directory('fp_robotika')
     robot_mode = LaunchConfiguration('robot_mode').perform(context).strip().lower()
     world_path = LaunchConfiguration('world').perform(context)
+    use_sim_time_str = LaunchConfiguration('use_sim_time').perform(context)
+    use_sim_time = _as_bool(use_sim_time_str)
+    enable_reactive = _as_bool(LaunchConfiguration('enable_reactive').perform(context))
+    enable_mission = _as_bool(LaunchConfiguration('enable_mission').perform(context))
+    enable_slam = _as_bool(LaunchConfiguration('enable_slam').perform(context))
+    enable_nav2 = _as_bool(LaunchConfiguration('enable_nav2').perform(context))
+    nav2_params_file = LaunchConfiguration('nav2_params_file').perform(context)
+    map_yaml = LaunchConfiguration('map').perform(context)
+    disable_camera = LaunchConfiguration('disable_camera').perform(context)
     disable_d455 = LaunchConfiguration('disable_d455').perform(context)
     disable_velodyne = LaunchConfiguration('disable_velodyne_lidar').perform(context)
     command_interface = LaunchConfiguration('command_interface').perform(context)
+    spawn_x = LaunchConfiguration('spawn_x').perform(context).strip() or '0.0'
+    spawn_y = LaunchConfiguration('spawn_y').perform(context).strip() or '0.0'
+    delay_raw = LaunchConfiguration('startup_delay_sec').perform(context).strip()
+
+    if robot_mode not in {'go2', 'fallback'}:
+        raise RuntimeError(
+            f"Unsupported robot_mode '{robot_mode}'. Expected 'go2' or 'fallback'."
+        )
+
+    if delay_raw:
+        try:
+            startup_delay = max(0.0, float(delay_raw))
+        except ValueError as exc:
+            raise RuntimeError(
+                f"Invalid startup_delay_sec '{delay_raw}': expected a non-negative float."
+            ) from exc
+    else:
+        # Go2 joint_group_effort_controller spawner runs at 30 s; allow time to stand.
+        startup_delay = 35.0 if robot_mode == 'go2' else 4.0
 
     actions = []
 
@@ -42,56 +132,183 @@ def _build_simulation_actions(context, *args, **kwargs):
             ) from exc
 
         actions.append(
-            LogInfo(msg=f'[fp_robotika] Launching Unitree Go2 (CHAMP) in world: {world_path}')
+            LogInfo(
+                msg=(
+                    f'[fp_robotika] Launching Unitree Go2 (CHAMP, {command_interface}) '
+                    f'at ({spawn_x}, {spawn_y}) in world: {world_path}'
+                )
+            )
+        )
+        go2_args = {
+            'world': world_path,
+            'rviz': 'false',
+            'use_sim_time': use_sim_time_str,
+            'world_init_x': spawn_x,
+            'world_init_y': spawn_y,
+            'command_interface': command_interface,
+            'disable_camera': disable_camera,
+            'disable_d455': disable_d455,
+            'disable_velodyne_lidar': disable_velodyne,
+        }
+        actions.extend(
+            _load_go2_launch_actions(
+                pkg_go2_sim=pkg_go2_sim,
+                launch_arguments=go2_args,
+                suppress_static_map_tf=(enable_slam or enable_nav2),
+            )
+        )
+        # Convert Unitree 4D LiDAR PointCloud2 (/unitree_lidar/points) to 2D /scan.
+        actions.append(
+            Node(
+                package='pointcloud_to_laserscan',
+                executable='pointcloud_to_laserscan_node',
+                name='pointcloud_to_laserscan',
+                remappings=[
+                    ('cloud_in', '/unitree_lidar/points'),
+                    ('scan', '/scan'),
+                ],
+                parameters=[{
+                    'use_sim_time': use_sim_time,
+                    'target_frame': 'base_link',
+                    'transform_tolerance': 0.1,
+                    'min_height': -0.08,
+                    'max_height': 0.35,
+                    'angle_min': -3.14159,
+                    'angle_max': 3.14159,
+                    'angle_increment': 0.0174533,
+                    'scan_time': 0.1,
+                    'range_min': 0.20,
+                    'range_max': 12.0,
+                    'use_inf': True,
+                    'inf_epsilon': 1.0,
+                }],
+                output='screen',
+            )
+        )
+    else:
+        pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
+        fallback_sdf = os.path.join(pkg_fp, 'urdf', 'warehouse_scout_fallback.sdf')
+        bridge_cfg = os.path.join(pkg_fp, 'config', 'gz_bridge.yaml')
+
+        actions.append(
+            LogInfo(
+                msg=(
+                    f'[fp_robotika] Launching fallback scout robot '
+                    f'at ({spawn_x}, {spawn_y}) in world: {world_path}'
+                )
+            )
         )
         actions.append(
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
-                    os.path.join(pkg_go2_sim, 'launch', 'unitree_go2_launch.py')
+                    os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')
                 ),
-                launch_arguments={
-                    'world': world_path,
-                    'rviz': 'false',
-                    'command_interface': command_interface,
-                    'disable_d455': disable_d455,
-                    'disable_velodyne_lidar': disable_velodyne,
-                }.items(),
+                launch_arguments={'gz_args': f'-r {world_path}'}.items(),
             )
         )
-        return actions
+        actions.append(
+            Node(
+                package='ros_gz_sim',
+                executable='create',
+                arguments=[
+                    '-file', fallback_sdf,
+                    '-name', 'warehouse_scout',
+                    '-x', spawn_x,
+                    '-y', spawn_y,
+                ],
+                output='screen',
+            )
+        )
+        actions.append(
+            Node(
+                package='ros_gz_bridge',
+                executable='parameter_bridge',
+                parameters=[{'config_file': bridge_cfg, 'use_sim_time': use_sim_time}],
+                output='screen',
+            )
+        )
 
-    # Self-contained Gazebo Harmonic fallback mode (zero external robot repos required)
-    pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
-    fallback_sdf = os.path.join(pkg_fp, 'urdf', 'warehouse_scout_fallback.sdf')
-    bridge_cfg = os.path.join(pkg_fp, 'config', 'gz_bridge.yaml')
+    # Delayed startup for autonomy nodes so Gazebo & CHAMP controllers stabilize first.
+    reactive_params = os.path.join(pkg_fp, 'config', 'reactive_params.yaml')
+    mission_params = os.path.join(pkg_fp, 'config', 'mission_waypoints.yaml')
+    delayed_nodes = []
+    if enable_reactive:
+        delayed_nodes.append(
+            Node(
+                package='fp_robotika',
+                executable='reactive_avoider_node',
+                name='reactive_avoider_node',
+                parameters=[reactive_params, {'use_sim_time': use_sim_time}],
+                output='screen',
+            )
+        )
+    if enable_mission:
+        delayed_nodes.append(
+            Node(
+                package='fp_robotika',
+                executable='warehouse_mission_node',
+                name='warehouse_mission_node',
+                parameters=[mission_params, {'use_sim_time': use_sim_time}],
+                output='screen',
+            )
+        )
+    if delayed_nodes:
+        actions.append(
+            LogInfo(
+                msg=(
+                    f'[fp_robotika] Scheduling autonomy nodes after '
+                    f'{startup_delay:.1f}s startup delay.'
+                )
+            )
+        )
+        actions.append(TimerAction(period=startup_delay, actions=delayed_nodes))
 
-    actions.append(
-        LogInfo(msg=f'[fp_robotika] Launching fallback scout robot in world: {world_path}')
-    )
-    actions.append(
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(
-                os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')
-            ),
-            launch_arguments={'gz_args': f'-r {world_path}'}.items(),
+    # Optional Nav2 integration (online SLAM+Nav2 or saved-map localization+Nav2).
+    if enable_nav2:
+        if enable_reactive:
+            actions.append(
+                LogInfo(
+                    msg=(
+                        '[fp_robotika] WARNING: both enable_nav2 and enable_reactive '
+                        'are true; both publish to /cmd_vel. Set enable_reactive:=false '
+                        'when driving exclusively with Nav2.'
+                    )
+                )
+            )
+        try:
+            pkg_nav2 = get_package_share_directory('nav2_bringup')
+        except PackageNotFoundError as exc:
+            raise RuntimeError(
+                "Package 'nav2_bringup' was not found. Install ros-jazzy-nav2-bringup."
+            ) from exc
+
+        if enable_slam:
+            nav2_launch = os.path.join(pkg_nav2, 'launch', 'navigation_launch.py')
+            nav2_args = {
+                'use_sim_time': use_sim_time_str,
+                'params_file': nav2_params_file,
+            }
+        else:
+            if not os.path.isfile(map_yaml):
+                raise RuntimeError(
+                    f"Nav2 map file not found: '{map_yaml}'. "
+                    'Save a SLAM map first with `ros2 run nav2_map_server map_saver_cli '
+                    '-f src/fp_robotika/maps/warehouse_map`, or pass enable_slam:=true.'
+                )
+            nav2_launch = os.path.join(pkg_nav2, 'launch', 'bringup_launch.py')
+            nav2_args = {
+                'map': map_yaml,
+                'use_sim_time': use_sim_time_str,
+                'params_file': nav2_params_file,
+            }
+
+        actions.append(
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(nav2_launch),
+                launch_arguments=nav2_args.items(),
+            )
         )
-    )
-    actions.append(
-        Node(
-            package='ros_gz_sim',
-            executable='create',
-            arguments=['-file', fallback_sdf, '-name', 'warehouse_scout'],
-            output='screen',
-        )
-    )
-    actions.append(
-        Node(
-            package='ros_gz_bridge',
-            executable='parameter_bridge',
-            parameters=[{'config_file': bridge_cfg, 'use_sim_time': True}],
-            output='screen',
-        )
-    )
+
     return actions
 
 
@@ -99,13 +316,11 @@ def generate_launch_description() -> LaunchDescription:
     pkg_fp = get_package_share_directory('fp_robotika')
 
     default_world = os.path.join(pkg_fp, 'worlds', 'warehouse_mezzanine.sdf')
-    reactive_params = os.path.join(pkg_fp, 'config', 'reactive_params.yaml')
-    mission_params = os.path.join(pkg_fp, 'config', 'mission_waypoints.yaml')
+    default_nav2_params = os.path.join(pkg_fp, 'config', 'nav2_params.yaml')
+    default_map = os.path.join(pkg_fp, 'maps', 'warehouse_map.yaml')
     rviz_config = os.path.join(pkg_fp, 'rviz', 'warehouse.rviz')
     models_path = os.path.join(pkg_fp, 'models')
 
-    enable_reactive = LaunchConfiguration('enable_reactive')
-    enable_mission = LaunchConfiguration('enable_mission')
     enable_slam = LaunchConfiguration('enable_slam')
     rviz_flag = LaunchConfiguration('rviz')
     use_sim_time = LaunchConfiguration('use_sim_time')
@@ -114,7 +329,10 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument(
             'robot_mode',
             default_value='go2',
-            description='Robot backend: "go2" (unitree_go2_ros2 CHAMP) or "fallback" (built-in scout)',
+            description=(
+                'Robot backend: "go2" (unitree_go2_ros2 CHAMP) '
+                'or "fallback" (built-in scout)'
+            ),
         ),
         DeclareLaunchArgument(
             'world',
@@ -142,14 +360,52 @@ def generate_launch_description() -> LaunchDescription:
             description='Launch SLAM Toolbox online async mapping',
         ),
         DeclareLaunchArgument(
+            'enable_nav2',
+            default_value='false',
+            description='Launch Nav2 stack (navigation_launch with SLAM, or bringup with map)',
+        ),
+        DeclareLaunchArgument(
+            'nav2_params_file',
+            default_value=default_nav2_params,
+            description='Path to Nav2 YAML parameter file',
+        ),
+        DeclareLaunchArgument(
+            'map',
+            default_value=default_map,
+            description='Path to saved SLAM map YAML for Nav2 localization mode',
+        ),
+        DeclareLaunchArgument(
             'rviz',
             default_value='true',
             description='Launch RViz2 visualization',
         ),
         DeclareLaunchArgument(
+            'startup_delay_sec',
+            default_value='',
+            description=(
+                'Delay (seconds) before starting reactive & mission nodes '
+                '(default: 35.0 for go2, 4.0 for fallback)'
+            ),
+        ),
+        DeclareLaunchArgument(
+            'spawn_x',
+            default_value='0.0',
+            description='Initial robot X coordinate in world frame (meters)',
+        ),
+        DeclareLaunchArgument(
+            'spawn_y',
+            default_value='0.0',
+            description='Initial robot Y coordinate in world frame (meters)',
+        ),
+        DeclareLaunchArgument(
             'command_interface',
             default_value='effort',
             description='Go2 ros2_control command interface (effort or position)',
+        ),
+        DeclareLaunchArgument(
+            'disable_camera',
+            default_value='true',
+            description='Disable Go2 front mono camera to reduce CPU load',
         ),
         DeclareLaunchArgument(
             'disable_d455',
@@ -165,23 +421,7 @@ def generate_launch_description() -> LaunchDescription:
             name='GZ_SIM_RESOURCE_PATH',
             value=models_path + os.pathsep + os.environ.get('GZ_SIM_RESOURCE_PATH', ''),
         ),
-        OpaqueFunction(function=_build_simulation_actions),
-        Node(
-            package='fp_robotika',
-            executable='reactive_avoider_node',
-            name='reactive_avoider_node',
-            parameters=[reactive_params, {'use_sim_time': use_sim_time}],
-            output='screen',
-            condition=IfCondition(enable_reactive),
-        ),
-        Node(
-            package='fp_robotika',
-            executable='warehouse_mission_node',
-            name='warehouse_mission_node',
-            parameters=[mission_params, {'use_sim_time': use_sim_time}],
-            output='screen',
-            condition=IfCondition(enable_mission),
-        ),
+        OpaqueFunction(function=_build_runtime_actions),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
                 os.path.join(pkg_fp, 'launch', 'slam.launch.py')

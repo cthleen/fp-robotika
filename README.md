@@ -1,21 +1,57 @@
 # FP Robotika — Autonomous Warehouse Reactive Navigation & SLAM (ROS 2 Jazzy + Gazebo Harmonic)
 
-Simulasi robot quadruped (**Unitree Go2** berbasis CHAMP controller) untuk navigasi otonom dan **reactive obstacle avoidance** di lingkungan gudang kustom bertingkat (*warehouse mezzanine*) menggunakan **ROS 2 Jazzy** dan **Gazebo Harmonic**.
+Simulasi robot quadruped (**Unitree Go2** berbasis CHAMP controller) untuk navigasi otonom, **reactive obstacle avoidance**, dan **live SLAM mapping** di lingkungan gudang kustom bertingkat (*warehouse mezzanine*) menggunakan **ROS 2 Jazzy** dan **Gazebo Harmonic**.
+
+---
 
 ## Fitur Utama
 
-- **Custom Warehouse Mezzanine World (`warehouse_mezzanine.sdf`)**: Lingkungan gudang industri dengan marka kuning lantai, rak palet bertingkat, struktur mezzanine lantai 2 beserta tangga dan guardrail, serta skenario rintangan lorong.
-- **One-Command Bring-up (`warehouse_bringup.launch.py`)**: Menjalankan Gazebo Harmonic, model robot, reactive controller, mission patrol, SLAM Toolbox, dan RViz2 dalam satu perintah.
+- **Custom Warehouse Mezzanine World (`warehouse_mezzanine.sdf`)**: Lingkungan gudang industri dengan marka lantai, rak palet bertingkat, struktur mezzanine lantai 2 beserta tangga dan guardrail, serta 3 rintangan lorong selatan (`aisle_safety_barrier`, `aisle_pallet_crate`, `aisle_drum_cluster`).
+- **One-Command Bring-up (`warehouse_bringup.launch.py`)**: Menjalankan Gazebo Harmonic, Unitree Go2 (CHAMP) + `pointcloud_to_laserscan` (`/unitree_lidar/points → /scan`) atau mode `fallback`, reactive controller, mission patrol (dengan `TimerAction` startup delay), SLAM Toolbox (tanpa konflik static TF `map → odom`), opsi Nav2, dan RViz2 dalam satu perintah.
 - **Custom Python Nodes**:
-  - `reactive_avoider_node`: Finite State Machine penghindar rintangan berbasis sektor LiDAR 2D (`/scan`) dengan mode `CRUISE`, `FOLLOW_AISLE`, `AVOID_LEFT`, `AVOID_RIGHT`, dan `EMERGENCY_RECOVERY`.
-  - `warehouse_mission_node`: Koordinator patroli waypoint antar zona gudang dengan deteksi macet (*stuck recovery*) dan visualisasi marker RViz2 (`/mission_markers`).
-- **Live Mapping & Navigation**: Integrasi `slam_toolbox` (online async mapping) serta parameter `Nav2` untuk peta gudang.
+  - `reactive_avoider_node`: Finite State Machine penghindar rintangan berbasis 5 sektor LiDAR 2D (`/scan`) dengan mode `CRUISE`, `FOLLOW_AISLE`, `AVOID_LEFT`, `AVOID_RIGHT`, `HOLD_STOP`, dan `EMERGENCY_RECOVERY`, lengkap dengan hysteresis anti-osilasi dan slew-rate limiting.
+  - `warehouse_mission_node`: Koordinator patroli 11 waypoint antar zona gudang dengan deteksi macet (*stuck recovery*), status telemetri (`/mission_status`), dan visualisasi marker RViz2 (`/mission_markers`).
+- **Live Mapping & Optional Nav2**: Integrasi `slam_toolbox` (online async mapping) serta dukungan opsional `nav2_bringup` (`enable_nav2:=true`).
+- **Automated QA**: 18 unit & static validation tests (`pytest`), `ament_flake8`, `ament_pep257`, dan script verifikasi clean build (`scripts/verify_clean_build.sh`).
+
+---
+
+## Arsitektur Node & Kontrak Topik
+
+```mermaid
+flowchart LR
+    GZ["Gazebo Harmonic\n(Go2 CHAMP + PC2->Scan\natau Fallback Scout)"]
+    GZ -->|"/scan, /clock"| REACTIVE["reactive_avoider_node"]
+    GZ -->|"/odom, /clock"| MISSION["warehouse_mission_node"]
+    GZ -->|"/scan, /odom, /tf"| SLAM["slam_toolbox"]
+    MISSION -->|"/mission_cmd_vel"| REACTIVE
+    REACTIVE -->|"/reactive_state"| MISSION
+    REACTIVE -->|"/cmd_vel"| GZ
+    MISSION -->|"/mission_markers\n/mission_status"| RVIZ["RViz2"]
+    SLAM -->|"/map, TF map->odom"| RVIZ
+```
+
+| Topik / TF | Tipe | Producer | Consumer |
+| :--- | :--- | :--- | :--- |
+| `/clock` | `rosgraph_msgs/msg/Clock` | Gazebo Harmonic | Semua node (`use_sim_time:=true`) |
+| `/scan` | `sensor_msgs/msg/LaserScan` | `pointcloud_to_laserscan` (`go2`) / `gz_bridge` (`fallback`) | `reactive_avoider_node`, `slam_toolbox`, Nav2 |
+| `/odom` | `nav_msgs/msg/Odometry` | CHAMP EKF (`go2`) / DiffDrive (`fallback`) | `warehouse_mission_node`, `slam_toolbox`, Nav2 |
+| `/imu` / `/imu/data` | `sensor_msgs/msg/Imu` | `gz_bridge` (`fallback`) / `unitree_go2_sim` (`go2`) | CHAMP EKF / Diagnostik |
+| `/mission_cmd_vel` | `geometry_msgs/msg/Twist` | `warehouse_mission_node` | `reactive_avoider_node` |
+| `/cmd_vel` | `geometry_msgs/msg/Twist` | `reactive_avoider_node` (atau Nav2) | Go2 CHAMP / Fallback DiffDrive |
+| `/reactive_state` | `std_msgs/msg/String` | `reactive_avoider_node` | `warehouse_mission_node`, QA |
+| `/mission_status` | `std_msgs/msg/String` | `warehouse_mission_node` | QA / Monitoring |
+| `/mission_markers` | `visualization_msgs/msg/MarkerArray` | `warehouse_mission_node` | RViz2 (`warehouse.rviz`) |
+| `/map` | `nav_msgs/msg/OccupancyGrid` | `slam_toolbox` | Nav2, RViz2 |
+| TF `map → odom → base_link` | `tf2_msgs/msg/TFMessage` | `slam_toolbox` (`map→odom`), Robot (`odom→base_link`) | Semua node |
+
+---
 
 ## Struktur Workspace
 
 ```text
 fp-robotika/
-├── dependencies.repos                      # Dependensi eksternal Unitree Go2 (CHAMP)
+├── dependencies.repos                      # Dependensi eksternal Unitree Go2 (pinned commit)
 ├── README.md
 └── src/
     └── fp_robotika/
@@ -27,14 +63,20 @@ fp-robotika/
         │   ├── warehouse_bringup.launch.py # Bring-up utama (1 perintah)
         │   └── slam.launch.py
         ├── maps/                           # Output peta hasil SLAM (.yaml & .pgm)
-        ├── models/                         # Model SDF rintangan gudang kustom
+        ├── models/                         # Model SDF arsitektur & rintangan gudang kustom
         ├── rviz/                           # Preset visualisasi RViz2
-        ├── scripts/                        # Script verifikasi clean build
-        ├── test/                           # Unit test logika reactive
+        ├── scripts/
+        │   └── verify_clean_build.sh       # Verifikasi clean build, test & lint otomatis
+        ├── test/
+        │   ├── test_reactive_logic.py
+        │   ├── test_assets_and_mission.py
+        │   └── test_launch_validation.py
         ├── urdf/                           # Fallback robot SDF self-contained
         └── worlds/
             └── warehouse_mezzanine.sdf     # World Gazebo Harmonic kustom
 ```
+
+---
 
 ## Prasyarat & Dependensi
 
@@ -42,21 +84,29 @@ fp-robotika/
 - **ROS 2**: ROS 2 Jazzy Jalisco
 - **Simulator**: Gazebo Harmonic (`ros-jazzy-ros-gz`)
 
-Instal paket sistem yang dibutuhkan:
+Instal paket sistem yang dibutuhkan (terverifikasi pada mesin bersih Ubuntu 24.04 + ROS 2 Jazzy):
 
 ```bash
 sudo apt update
 sudo apt install -y \
   python3-vcstool \
   python3-colcon-common-extensions \
+  python3-yaml \
   ros-jazzy-ros-gz \
   ros-jazzy-ros-gz-sim \
   ros-jazzy-ros-gz-bridge \
+  ros-jazzy-gz-ros2-control \
+  ros-jazzy-joint-trajectory-controller \
+  ros-jazzy-ros2controlcli \
+  ros-jazzy-pointcloud-to-laserscan \
   ros-jazzy-slam-toolbox \
   ros-jazzy-navigation2 \
   ros-jazzy-nav2-bringup \
+  ros-jazzy-nav2-map-server \
   ros-jazzy-rviz2
 ```
+
+---
 
 ## Instalasi & Build (Mesin Bersih)
 
@@ -66,7 +116,7 @@ sudo apt install -y \
    cd fp-robotika
    ```
 
-2. Import paket base robot Unitree Go2 (`khaledgabr77/unitree_go2_ros2`):
+2. Import paket base robot Unitree Go2 (`khaledgabr77/unitree_go2_ros2`, commit ter-pin di `dependencies.repos`):
    ```bash
    vcs import src < dependencies.repos
    ```
@@ -80,10 +130,14 @@ sudo apt install -y \
    source install/setup.bash
    ```
 
-*(Opsional)* Jalankan verifikasi clean build otomatis:
-```bash
-bash src/fp_robotika/scripts/verify_clean_build.sh
-```
+4. Jalankan verifikasi clean build, unit test, dan linter otomatis:
+   ```bash
+   bash src/fp_robotika/scripts/verify_clean_build.sh
+   # Atau jika seluruh paket apt sudah terpasang (tanpa sudo):
+   bash src/fp_robotika/scripts/verify_clean_build.sh --skip-rosdep
+   ```
+
+---
 
 ## Cara Menjalankan (Bring-up Satu Perintah)
 
@@ -93,33 +147,86 @@ source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 ros2 launch fp_robotika warehouse_bringup.launch.py
 ```
+> **Catatan startup Go2:** `unitree_go2_launch.py` mengaktifkan `joint_group_effort_controller` pada detik ke-30; `warehouse_bringup.launch.py` otomatis menahan start `reactive_avoider_node` dan `warehouse_mission_node` selama `35.0` detik (`startup_delay_sec`) hingga Go2 berdiri stabil dan `pointcloud_to_laserscan` menerbitkan `/scan`.
 
 ### 2. Mode Ringan / Self-Contained (Fallback Robot tanpa CHAMP)
-Berguna untuk pengujian cepat custom world, node reactive, dan SLAM tanpa membangun paket eksternal:
+Berguna untuk pengujian cepat custom world, reactive avoidance, 1 lap penuh patroli, dan rekaman peta SLAM:
 ```bash
 ros2 launch fp_robotika warehouse_bringup.launch.py robot_mode:=fallback
 ```
 
-### 3. Opsi Launch Arguments
+### 3. Mode Opsional Nav2
+- **Online SLAM + Nav2** (matikan reactive agar `/cmd_vel` dikendalikan penuh oleh Nav2):
+  ```bash
+  ros2 launch fp_robotika warehouse_bringup.launch.py enable_nav2:=true enable_slam:=true enable_reactive:=false enable_mission:=false
+  ```
+- **Nav2 dengan Peta Tersimpan** (`maps/warehouse_map.yaml`):
+  ```bash
+  ros2 launch fp_robotika warehouse_bringup.launch.py enable_nav2:=true enable_slam:=false enable_reactive:=false enable_mission:=false
+  ```
+
+### 4. Opsi Launch Arguments
+
 | Argument | Default | Keterangan |
 | :--- | :--- | :--- |
 | `robot_mode` | `go2` | `go2` (Unitree Go2 CHAMP) atau `fallback` (built-in scout SDF) |
+| `world` | `worlds/warehouse_mezzanine.sdf` | Path file world Gazebo Harmonic `.sdf` |
+| `use_sim_time` | `true` | Menggunakan `/clock` simulasi |
 | `enable_reactive` | `true` | Menjalankan `reactive_avoider_node` |
 | `enable_mission` | `true` | Menjalankan `warehouse_mission_node` |
-| `enable_slam` | `true` | Menjalankan `slam_toolbox` online async |
-| `rviz` | `true` | Membuka RViz2 dengan preset `warehouse.rviz` |
+| `enable_slam` | `true` | Menjalankan `slam_toolbox` online async (otomatis menekan static TF `map→odom` dari `unitree_go2_sim`) |
+| `enable_nav2` | `false` | Menjalankan `nav2_bringup` (`navigation_launch.py` saat `enable_slam:=true`, atau `bringup_launch.py` dengan `map`) |
+| `nav2_params_file` | `config/nav2_params.yaml` | Path parameter YAML Nav2 |
+| `map` | `maps/warehouse_map.yaml` | Path peta hasil SLAM untuk mode Nav2 localization |
+| `rviz` | `true` | Membuka RViz2 dengan preset `rviz/warehouse.rviz` |
+| `startup_delay_sec` | `''` *(auto: `35.0` go2 / `4.0` fallback)* | Jeda (detik) sebelum menjalankan node reactive & mission |
+| `spawn_x` | `0.0` | Koordinat spawn awal X (meter; `0.0` menyelaraskan origin `/odom` dengan `mission_waypoints.yaml`) |
+| `spawn_y` | `0.0` | Koordinat spawn awal Y (meter) |
+| `command_interface` | `effort` | Interface `ros2_control` Go2 (`effort` atau `position`) |
+| `disable_camera` | `true` | Menonaktifkan kamera mono depan Go2 agar hemat CPU |
 | `disable_d455` | `true` | Menonaktifkan kamera depth D455 agar ringan di laptop |
 | `disable_velodyne_lidar` | `true` | Menonaktifkan Velodyne 3D LiDAR agar ringan di laptop |
 
 ### Menyimpan Peta Hasil SLAM
+Setelah 1 putaran patroli selesai (`Completed warehouse patrol lap #1`), simpan peta di terminal terpisah:
 ```bash
 ros2 run nav2_map_server map_saver_cli -f src/fp_robotika/maps/warehouse_map
 ```
 
+---
+
+## Automated Testing & Linting
+
+Jalankan seluruh test suite dan linter ROS 2 secara langsung:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+colcon test --packages-select fp_robotika --return-code-on-test-failure
+colcon test-result --verbose
+ament_flake8 src/fp_robotika
+ament_pep257 src/fp_robotika
+```
+
+Cakupan test (`18` test cases):
+- `test_reactive_logic.py`: deteksi sektor LiDAR (termasuk `NaN`/`inf` dan filter `min_hit_rank`), `CRUISE`, `HOLD_STOP`, `AVOID_LEFT`, `AVOID_RIGHT`, `FOLLOW_AISLE`, `EMERGENCY_RECOVERY`, serta hysteresis & slew-rate limit `ReactiveSafetyController`.
+- `test_assets_and_mission.py`: fungsi matematika misi (`yaw_from_quaternion`, `normalize_angle`, `compute_approach_speed_scale`, `recovery_turn_direction`), validasi XML seluruh `.sdf` & `model.config`, serta validasi sintaks & kontrak seluruh `config/*.yaml`.
+- `test_launch_validation.py`: validasi deklarasi launch arguments pada `warehouse_bringup.launch.py` & `slam.launch.py`, default `robot_mode='go2'`, serta guard error jika `enable_nav2:=true enable_slam:=false` tanpa file peta.
+
+---
+
+## Catatan Performa & Troubleshooting
+
+- **WSL 2 Rendering / RTF Rendah:** Pada WSL 2, sensor `gpu_lidar` melalui `GALLIUM_DRIVER=d3d12` dapat menurunkan RTF hingga ~10%. Menonaktifkan `GALLIUM_DRIVER=d3d12` (render CPU `llvmpipe`) menghasilkan RTF stabil `~0.71–0.78`.
+- **Perekaman Video Demo:** Gunakan `rviz:=false` jika laptop terbatas sumber daya, atau rekam split-screen Gazebo + RViz2 dengan percepatan ~1.8×–2× (1 lap penuh ±5 menit waktu nyata → pas di bawah batas 3 menit).
+- **Origin `/odom` vs Spawn Pose:** Baik `DiffDrive` (`fallback`) maupun `footprint_to_odom_ekf` (`go2`) memulai `/odom` di `(0, 0, 0)` relatif terhadap posisi spawn. Karena `config/mission_waypoints.yaml` memakai koordinat world relatif terhadap `(0, 0)`, biarkan `spawn_x:=0.0 spawn_y:=0.0` saat menjalankan patroli waypoint standar.
+
+---
+
 ## Screenshot & Demo
 
-> *Tambahkan screenshot simulasi Gazebo Harmonic, peta SLAM di RViz2, dan tautan video demo (maks. 3 menit) pada bagian ini sebelum pengumpulan H-1.*
+> *Tambahkan gambar ke `docs/images/` (setelah merge Dev 5 `maps/warehouse_map.*` dan perekaman demo final) serta tautan video demo maks. 3 menit sebelum pengumpulan H-1.*
 
-- **Gazebo Harmonic — Custom Warehouse Mezzanine World**: *(placeholder)*
-- **RViz2 — SLAM Mapping, LaserScan & Patrol Markers**: *(placeholder)*
-- **Video Demo**: *(tautan video maks. 3 menit)*
+- **Gazebo Harmonic — Custom Warehouse Mezzanine World**: *(tambahkan `docs/images/gazebo_warehouse.png`)*
+- **RViz2 — SLAM Mapping, LaserScan & Patrol Markers**: *(tambahkan `docs/images/rviz_slam_patrol.png`)*
+- **Video Demo (maks. 3 menit)**: *(tautan video demo)*
