@@ -1,12 +1,12 @@
-# FP Robotika — Autonomous Warehouse Reactive Navigation & SLAM (ROS 2 Jazzy + Gazebo Harmonic)
-
-Simulasi robot quadruped **Unitree B2-W** (ONNX) dan **Unitree Go2** (CHAMP) untuk navigasi otonom, **reactive obstacle avoidance**, dan **live SLAM mapping** di lingkungan gudang kustom bertingkat (*warehouse mezzanine*) menggunakan **ROS 2 Jazzy** dan **Gazebo Harmonic**.
-
----
+# Autonomous Warehouse Reactive Navigation & SLAM (ROS 2 Jazzy + Gazebo Harmonic)
 
 <p align="center">
   <img src="docs/preview.gif" alt="Demo" width="1000">
 </p>   
+
+Simulasi robot quadruped **Unitree B2-W** (ONNX) dan **Unitree Go2** (CHAMP) untuk navigasi otonom, **reactive obstacle avoidance**, dan **live SLAM mapping** di lingkungan gudang kustom bertingkat (*warehouse mezzanine*) menggunakan **ROS 2 Jazzy** dan **Gazebo Harmonic**.
+
+---
 
 ## Fitur Utama
 
