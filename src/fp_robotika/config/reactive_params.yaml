@@ -1,16 +1,38 @@
 reactive_avoider_node:
   ros__parameters:
     use_sim_time: true
+    enabled: true
     scan_topic: /scan
     mission_cmd_topic: /mission_cmd_vel
     cmd_vel_topic: /cmd_vel
     use_mission_input: true
-    cruise_speed: 0.45
-    avoid_turn_speed: 0.65
+
+    # Velocity limits match the fallback DiffDrive caps (0.30 m/s, 0.50 rad/s) and Go2 gait
+    # limits; higher targets get silently clipped by the robot and skew the slowdown ramp.
+    cruise_speed: 0.30
+    avoid_turn_speed: 0.50
     backup_speed: -0.18
+    smoothing_alpha: 0.35
+    max_linear_accel: 0.75
+    max_angular_accel: 1.50
+    control_rate_hz: 20.0
+
+    # Warehouse aisle & obstacle clearance thresholds (meters)
     front_stop_dist: 0.60
     front_slow_dist: 1.30
-    side_clearance_dist: 0.75
+    front_clear_dist: 1.60
+    # Diagonal sectors see a parallel rack at ~1.1x its lateral distance; AVOID exits at
+    # this +0.15 m, so values above ~0.6 trap the robot turning forever in 1.4 m aisles.
+    side_clearance_dist: 0.55
+    aisle_detect_dist: 1.70
     wall_follow_gain: 0.45
-    smoothing_alpha: 0.35
-    control_rate_hz: 20.0
+
+    # Anti-oscillation hysteresis & dead-end recovery timing (seconds / meters)
+    min_avoid_duration: 0.85
+    min_recovery_duration: 0.65
+    recovery_clear_margin: 0.25
+
+    # LiDAR robustness, sensor watchdog & periodic telemetry
+    lidar_min_hit_rank: 3
+    scan_timeout_sec: 1.0
+    diagnostics_period_sec: 5.0
