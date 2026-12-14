@@ -3,24 +3,47 @@ warehouse_mission_node:
     use_sim_time: true
     odom_topic: /odom
     mission_cmd_topic: /mission_cmd_vel
+    mission_status_topic: /mission_status
+    marker_frame_id: odom
     patrol_speed: 0.45
     max_angular_speed: 0.65
     heading_kp: 1.1
-    goal_tolerance: 0.75
+    goal_tolerance: 0.5
+    slowdown_distance: 1.5
+    min_approach_speed_ratio: 0.35
+    odom_timeout_sec: 1.0
     stuck_timeout_sec: 6.0
+    avoid_stuck_grace_sec: 2.5
     stuck_min_displacement: 0.15
+    max_recovery_attempts: 3
+    recovery_duration_sec: 2.0
+    recovery_linear_speed: -0.15
+    recovery_angular_speed: 0.55
     loop_patrol: true
-    # Flattened [x0, y0, x1, y1, ...] patrol waypoints through warehouse aisles
-    waypoints_flat:
-      - -6.0
-      - -2.5
-      - -1.0
-      - -4.2
-      - 5.5
-      - -4.2
-      - 5.5
-      - -0.5
-      - -1.5
-      - 4.0
-      - -6.0
-      - 2.5
+    # Alternating x, y in odom (fallback starts at the world origin, yaw 0).
+    # Pass east of the columns, north of the stairs and west of the loaded pallets.
+    waypoints_flat: [
+      -6.0, -2.5,
+      -0.5, -4.2,
+      9.3, -3.0,
+      9.3, 1.7,
+      7.2, 4.0,
+      -1.2, 4.0,
+      -1.5, 6.2,
+      -7.0, 6.2,
+      -7.6, 3.6,
+      -10.9, 2.8,
+      -10.9, -1.9
+    ]
+    waypoint_names:
+      - "WP0: Loading Dock"
+      - "WP1: South Aisle"
+      - "WP2: East Bay"
+      - "WP3: Pump Approach"
+      - "WP4: Mezzanine Front"
+      - "WP5: Stair Landing"
+      - "WP6: North Aisle"
+      - "WP7: Receiving"
+      - "WP8: Stair Entrance"
+      - "WP9: West Bay"
+      - "WP10: Pallet Exit"
