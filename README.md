@@ -24,14 +24,14 @@ Simulasi robot quadruped **Unitree B2-W** (ONNX) dan **Unitree Go2** (CHAMP) unt
 
 ```mermaid
 flowchart LR
-    GZ["Gazebo Harmonic\n(Go2 / B2-W / Fallback Scout)"]
+    GZ["Gazebo Harmonic<br/>(B2-W / Go2 / Fallback Scout)"]
     GZ -->|"/scan, /clock"| REACTIVE["reactive_avoider_node"]
     GZ -->|"/odom, /clock"| MISSION["warehouse_mission_node"]
     GZ -->|"/scan, /odom, /tf"| SLAM["slam_toolbox"]
     MISSION -->|"/mission_cmd_vel"| REACTIVE
     REACTIVE -->|"/reactive_state"| MISSION
     REACTIVE -->|"/cmd_vel"| GZ
-    MISSION -->|"/mission_markers\n/mission_status"| RVIZ["RViz2"]
+    MISSION -->|"/mission_markers<br/>/mission_status"| RVIZ["RViz2"]
     SLAM -->|"/map, TF map->odom"| RVIZ
 ```
 
@@ -58,8 +58,10 @@ flowchart LR
 
 ```text
 fp-robotika/
-├── dependencies-go2.repos                      # Dependensi eksternal Unitree Go2 (pinned commit)
+├── dependencies-go2.repos              # Dependensi eksternal Unitree Go2 (pinned commit)
 ├── README.md
+├── docs/                               # GIF preview, video demo, dan screenshot
+├── maps/b2w/                           # Peta lantai dasar & mezzanine hasil mode B2-W
 └── src/
     ├── fp_robotika_b2w/                     # Model, policy ONNX, dan controller Gazebo
     └── fp_robotika/
@@ -78,7 +80,8 @@ fp-robotika/
         ├── test/
         │   ├── test_reactive_logic.py
         │   ├── test_assets_and_mission.py
-        │   └── test_launch_validation.py
+        │   ├── test_launch_validation.py
+        │   └── test_b2w_deck.py
         ├── urdf/                           # Fallback robot SDF self-contained
         └── worlds/
             └── warehouse_mezzanine.sdf     # World Gazebo Harmonic kustom
@@ -128,6 +131,11 @@ dependensi Python pada build pertama.
 
 Clone repo ini, lalu jalankan langkah berikut dari root repo.
 
+```bash
+git clone https://github.com/cthleen/fp-robotika.git
+cd fp-robotika
+```
+
 1. Siapkan CMake, compiler C++, Python 3 venv, dan paket pengembangan
    Gazebo Harmonic dari ROS Jazzy.
 
@@ -145,8 +153,7 @@ Clone repo ini, lalu jalankan langkah berikut dari root repo.
    source install/setup.bash
    ```
 
-3. Verifikasi clean build dan startup pemetaan B2-W tanpa GUI. Jika Nav2
-   berasal dari overlay, aktifkan overlay sebelum menjalankan QA.
+3. Verifikasi clean build dan startup pemetaan B2-W tanpa GUI.
 
    ```bash
    bash src/fp_robotika/scripts/verify_clean_build.sh --skip-rosdep
@@ -156,23 +163,17 @@ Clone repo ini, lalu jalankan langkah berikut dari root repo.
    pendakian dan lokalisasi AMCL, jalankan misi pada bagian **Pemetaan dan
    lokalisasi mezzanine**.
 
-Script QA memakai direktori sementara untuk build, install, dan log. Jika
-verifikasi gagal, script menampilkan lokasi log untuk diagnosis.
-
 ## Instalasi Go2 Opsional (Mesin Bersih)
 
-1. Clone repositori ini:
-   ```bash
-   git clone <URL_REPO_FP_ROBOTIKA> fp-robotika
-   cd fp-robotika
-   ```
+Langkah ini hanya diperlukan untuk `robot_mode:=go2`, dijalankan dari root repo
+yang sudah di-clone (lihat bagian sebelumnya).
 
-2. Import paket base robot Unitree Go2 (`khaledgabr77/unitree_go2_ros2`, commit ter-pin di `dependencies-go2.repos`):
+1. Import paket base robot Unitree Go2 (`khaledgabr77/unitree_go2_ros2`, commit ter-pin di `dependencies-go2.repos`):
    ```bash
    vcs import src < dependencies-go2.repos
    ```
 
-3. Instal dependensi ROS 2 dan build workspace:
+2. Instal dependensi ROS 2 dan build workspace:
    ```bash
    source /opt/ros/jazzy/setup.bash
    rosdep update
@@ -181,7 +182,7 @@ verifikasi gagal, script menampilkan lokasi log untuk diagnosis.
    source install/setup.bash
    ```
 
-4. Jalankan verifikasi clean build, unit test, dan linter otomatis:
+3. Jalankan verifikasi clean build, unit test, dan linter otomatis:
    ```bash
    bash src/fp_robotika/scripts/verify_clean_build.sh --go2
    # Atau jika seluruh paket apt sudah terpasang (tanpa sudo):
@@ -198,19 +199,17 @@ verifikasi gagal, script menampilkan lokasi log untuk diagnosis.
 Dari root repo ini, build paket lalu jalankan simulasi dengan model yang
 terpasang.
 
-```zsh
-source /opt/ros/jazzy/setup.zsh
+```bash
+source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install --packages-up-to fp_robotika
-source install/setup.zsh
+source install/setup.bash
 ros2 launch fp_robotika warehouse_bringup.launch.py
 ```
 
-Gunakan `b2w_workspace:=/path/to/fp` jika ingin memakai workspace B2-W eksternal
-yang sudah disiapkan.
-`b2w_gui:=false` menjalankan Gazebo tanpa jendela. Sensor LiDAR tetap memakai rendering,
-dan `rviz:=false` menonaktifkan jendela RViz. LiDAR Gazebo menerbitkan `/scan`
-untuk reactive avoidance dan SLAM. Kecepatan jelajah di lintasan lurus mencapai
-0,60 m/s dan turun saat berbelok.
+`b2w_gui:=false` menjalankan Gazebo tanpa jendela (sensor LiDAR tetap dirender,
+jadi `/scan` untuk reactive avoidance dan SLAM tetap terbit), dan `rviz:=false`
+menonaktifkan jendela RViz. Kecepatan jelajah B2-W di lintasan lurus mencapai
+0.60 m/s dan turun saat berbelok.
 
 Misi B2-W di gudang berakhir di mezzanine. Setelah mencapai **WP8: Stair Foot**,
 robot mengambil posisi di tengah tangga, menaiki 19 anak tangga, lalu berhenti
@@ -218,19 +217,13 @@ di dek atas. Pantau fase pendakian selama simulasi dengan
 `ros2 topic echo /b2w/stair_status`. Tambahkan `b2w_climb_stairs:=false`
 untuk menjalankan rute patroli 12 waypoint di lantai dasar.
 
-Konfigurasi Nav2 bawaan mode B2-W memakai radius robot 0,70 m
-dan radius inflasi 0,85 m.
-
 #### Pemetaan dan lokalisasi mezzanine
 
 Mode ini memakai SLAM Toolbox dan Nav2. Jalankan dari root repo setelah build
-dan `source install/setup.zsh`.
-Jika Nav2 dipasang di overlay terpisah, aktifkan overlay tersebut di terminal
-yang sama. Periksa ketersediaan Map Server dengan `ros2 pkg prefix nav2_map_server`.
-
+dan `source install/setup.bash`.
 1. Buat peta kedua lantai.
 
-   ```zsh
+   ```bash
    ros2 launch fp_robotika warehouse_bringup.launch.py robot_mode:=b2w b2w_mezzanine:=map
    ```
 
@@ -241,7 +234,7 @@ yang sama. Periksa ketersediaan Map Server dengan `ros2 pkg prefix nav2_map_serv
 
 2. Jalankan lagi untuk melokalisasi robot dengan peta mezzanine yang tersimpan.
 
-   ```zsh
+   ```bash
    ros2 launch fp_robotika warehouse_bringup.launch.py robot_mode:=b2w b2w_mezzanine:=localize
    ```
 
@@ -259,7 +252,7 @@ source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 ros2 launch fp_robotika warehouse_bringup.launch.py robot_mode:=go2
 ```
-> **Catatan startup Go2:** `unitree_go2_launch.py` mengaktifkan `joint_group_effort_controller` pada detik ke-30; `warehouse_bringup.launch.py` otomatis menahan start `reactive_avoider_node` dan `warehouse_mission_node` selama `35.0` detik (`startup_delay_sec`) hingga Go2 berdiri stabil dan `pointcloud_to_laserscan` menerbitkan `/scan`.
+> Node reactive dan mission baru mulai ±35 detik setelah launch, menunggu Go2 berdiri stabil.
 
 ### 3. Mode Ringan / Self-Contained (Fallback Robot tanpa CHAMP)
 Berguna untuk pengujian cepat custom world, reactive avoidance, 1 lap penuh patroli, dan rekaman peta SLAM:
@@ -333,18 +326,16 @@ Cakupan test (`22` test cases):
 
 ---
 
-## Catatan Performa & Troubleshooting
-
-- **WSL 2 Rendering / RTF Rendah:** Pada WSL 2, sensor `gpu_lidar` melalui `GALLIUM_DRIVER=d3d12` dapat menurunkan RTF hingga ~10%. Menonaktifkan `GALLIUM_DRIVER=d3d12` (render CPU `llvmpipe`) menghasilkan RTF stabil `~0.71–0.78`.
-- **Perekaman Video Demo:** Gunakan `rviz:=false` jika laptop terbatas sumber daya, atau rekam split-screen Gazebo + RViz2 dengan percepatan ~1.8×–2× (1 lap penuh ±5 menit waktu nyata → pas di bawah batas 3 menit).
-- **Origin `/odom` vs Spawn Pose:** Baik `DiffDrive` (`fallback`) maupun `footprint_to_odom_ekf` (`go2`) memulai `/odom` di `(0, 0, 0)` relatif terhadap posisi spawn. Karena `config/mission_waypoints.yaml` memakai koordinat world relatif terhadap `(0, 0)`, biarkan `spawn_x:=0.0 spawn_y:=0.0` saat menjalankan patroli waypoint standar.
-
----
-
 ## Screenshot & Demo
 
-<p align=center><video src="https://github.com/cthleen/fp-robotika/docs/full_run.mp4" width="720" controls></video></p>
+### Video Demo
 
-- **Gazebo Harmonic — Custom Warehouse Mezzanine World**: *(tambahkan `docs/images/gazebo_warehouse.png`)*
-- **RViz2 — SLAM Mapping, LaserScan & Patrol Markers**: *(tambahkan `docs/images/rviz_slam_patrol.png`)*
-- **Video Demo (maks. 3 menit)**: *(tautan video demo)*
+Rekaman satu run penuh: [`docs/full_run.mp4`](docs/full_run.mp4) (pratinjau singkat ada di GIF paling atas).
+
+### Custom Warehouse Mezzanine World (Gazebo Harmonic)
+
+| Tampak serong (barat daya) | Tampak serong (timur laut) |
+| :---: | :---: |
+| ![Overview barat daya](docs/images/world_01_overview_sw.png) | ![Overview timur laut](docs/images/world_02_overview_ne.png) |
+| **Tampak atas (layout lorong)** | **Dari dalam lorong (setinggi robot)** |
+| ![Tampak atas](docs/images/world_03_top_down.png) | ![Lorong](docs/images/world_04_aisle_eye.png) |
